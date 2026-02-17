@@ -14,7 +14,11 @@ void update_bumper_flash(Bumper *bumper) {
 
     /* toggles every 5 ticks */
     if (bumper->flash_timer > 5) {
-        bumper->is_lit = !bumper->is_lit;
+        if (bumper->is_lit == 1) {
+            bumper->is_lit = 0;     /*switch to dark*/
+        } else {
+            bumper->is_lit = 1;     /*switch to ight*/
+        }
         bumper->flash_timer = 0;
     }
 }
