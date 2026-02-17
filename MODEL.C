@@ -22,13 +22,13 @@ void init_model(Model *model) {
     model->ball.vy = 0;
 
     /*left paddle*/
-    model->paddles[0].x = 200;
+    model->paddles[0].x = 280;
     model->paddles[0].y = 350;
     model->paddles[0].current_slant = 0;
     model->paddles[0].is_rising = 0;
 
     /*right paddle*/
-    model->paddles[1].x = 400;
+    model->paddles[1].x = 320;
     model->paddles[1].y = 350;
     model->paddles[1].current_slant = 0;
     model->paddles[1].is_rising = 0;
