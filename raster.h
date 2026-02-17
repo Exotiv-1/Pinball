@@ -1,6 +1,11 @@
 #ifndef RASTER_H
 #define RASTER_H
 
+<<<<<<< HEAD
+=======
+#include "TYPES.H"
+
+>>>>>>> main
 /*----- Function: clear_screen -----
 v
  PURPOSE: Clears the entire screen.
