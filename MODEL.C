@@ -16,7 +16,7 @@ void init_model(Model *model) {
     model->game_over = 0;
 
     /*ball initial starting position */
-    model->ball.x = 600;
+    model->ball.x = 615;
     model->ball.y = 300;
     model->ball.vx = 0;
     model->ball.vy = 0;
