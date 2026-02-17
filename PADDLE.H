@@ -1,3 +1,12 @@
+/*
+File Name: PADDLE.H
+Team Members: Abdul Mohammad, Paras Pundir, Thomas Gochnia
+
+Defines the Paddle structure and declares function for controlling
+paddle slants
+
+*/
+
 #ifndef PADDLE_H
 #define PADDLE_H
 

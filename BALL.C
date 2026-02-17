@@ -1,3 +1,11 @@
+/*
+File Name: BALL.C
+Team Members: Abdul Mohammad, Paras Pundir, Thomas Gochnia
+
+Implements the physics logic for the ball
+
+*/
+
 #include "BALL.H"
 
 void move_ball(Ball *ball) {
@@ -6,7 +14,7 @@ void move_ball(Ball *ball) {
 }
 
 void apply_gravity(Ball *ball) {
-    ball->y += 1;
+    ball->vy += 1;
 
     if (ball->vy > 8) {
         ball->vy = 8;

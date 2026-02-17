@@ -1,3 +1,11 @@
+/*
+File Name: PADDLE.C
+Team Members: Abdul Mohammad, Paras Pundir, Thomas Gochnia
+
+Implements the logic for changing paddle slants
+
+*/
+
 #include "PADDLE.H"
 
 void update_paddle_slant(Paddle *paddle) {

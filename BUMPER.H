@@ -1,3 +1,11 @@
+/*
+File Name: BUMPER.H
+Team Members: Abdul Mohammad, Paras Pundir, Thomas Gochnia
+
+Defines the Bumper structure
+
+*/
+
 #ifndef BUMPER_H
 #define BUMPER_H
 
