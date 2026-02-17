@@ -12,8 +12,8 @@ Defines the Wall structure
 #include "TYPES.H"
 
 typedef struct {
-    UINT16 x;   /* current x postion */
-    UINT16 y;   /* current y postion */
+    int x;   /* current x postion */
+    int y;   /* current y postion */
     UINT16 width;   /* wall's width in pixels*/
     UINT16 height;  /* wall's height in pixels*/
 } Wall;

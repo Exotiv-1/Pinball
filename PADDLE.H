@@ -16,8 +16,8 @@ paddle slants
 #define PADDLE_HEIGHT 16
 
 typedef struct {
-    UINT16 x;   /* current x postion */
-    UINT16 y;   /* current y postion */
+    int x;   /* current x postion */
+    int y;   /* current y postion */
     int current_slant;  /* the slant of the paddle 0-2*/ 
     int is_rising;  /*1 for rising, 0 for not rising*/
 } Paddle;
