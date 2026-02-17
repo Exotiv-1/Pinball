@@ -14,8 +14,8 @@ void clear_screen(UINT32 *base){
     int bytes_per_screen = 8000;
     UINT32 *loc = base;
     UINT32 pattern = 0; 
-    
-    while(i  < bytes_per_screen){
+
+    while(i++  < bytes_per_screen){
         *(loc++) = pattern;
     }
 }
