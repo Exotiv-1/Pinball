@@ -15,8 +15,8 @@ Defines the Bumper structure
 #define BUMPER_HEIGHT 32
 
 typedef struct {
-    UINT16 x;   /* current x postion */
-    UINT16 y;   /* current y postion */
+    int x;   /* current x postion */
+    int y;   /* current y postion */
     UINT16 value;   /* score value of bumper (25, 50, 100).*/
 } Bumper;
 

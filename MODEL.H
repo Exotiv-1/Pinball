@@ -17,7 +17,7 @@ Defines the Model structure
 #include "SCORE.H"
 
 #define NUM_BUMPERS 3
-#define NUM_WALLS   3
+#define NUM_WALLS   4
 
 typedef struct {
     Ball ball;

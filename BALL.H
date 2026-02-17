@@ -16,8 +16,8 @@ ball's movement and gravity
 #define BALL_HEIGHT 8
 
 typedef struct {
-    UINT16 x; /* current x postion */
-    UINT16 y; /* current y postion */
+    int x; /* current x postion */
+    int y; /* current y postion */
     int vx; /* horizontal velocity (pixels per update)*/
     int vy; /* vertical velocity (pixels per update)*/
 } Ball;
