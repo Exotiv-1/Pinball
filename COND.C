@@ -31,7 +31,7 @@ void process_cond_events(Model *model) {
                         model->walls[0].width, model->walls[0].height)) {
                             
                             model->ball.vy = -model->ball.vy;
-                            model->ball.y = model->walls[0].y + model->walls[0].height + 1;
+                            model->ball.y = model->walls[0].y + model->walls[0].height + 1; /* places ball opposite direction from wall so no longer overlapping */
                         }
 
     /* left wall collision */
@@ -39,7 +39,7 @@ void process_cond_events(Model *model) {
                         model->walls[1].width, model->walls[1].height)) {
                             
                             model->ball.vx = -model->ball.vx;
-                            model->ball.x = model->walls[1].x + model->walls[1].width + 1;
+                            model->ball.x = model->walls[1].x + model->walls[1].width + 1; /* places ball opposite direction from wall so no longer overlapping */
                         }
 
     /* right wall collision */
@@ -47,7 +47,7 @@ void process_cond_events(Model *model) {
                         model->walls[2].width, model->walls[2].height)) {
                             
                             model->ball.vx = -model->ball.vx;
-                            model->ball.x = model->walls[2].x - BALL_WIDTH - 1;
+                            model->ball.x = model->walls[2].x - BALL_WIDTH - 1; /* places ball opposite direction from wall so no longer overlapping */
                         }
 
     /* launch lane left wall collision */
@@ -55,7 +55,7 @@ void process_cond_events(Model *model) {
                         model->walls[3].width, model->walls[3].height)) {
                             
                             model->ball.vx = -model->ball.vx;
-                            model->ball.x = model->walls[3].x + model->walls[3].width + 1;
+                            model->ball.x = model->walls[3].x + model->walls[3].width + 1; /* places ball opposite direction from wall so no longer overlapping */
                         }
 
     /* launch lane right wall collision */
@@ -63,7 +63,7 @@ void process_cond_events(Model *model) {
                         model->walls[4].width, model->walls[4].height)) {
                             
                             model->ball.vx = -model->ball.vx;
-                            model->ball.x = model->walls[4].x - BALL_WIDTH - 1;
+                            model->ball.x = model->walls[4].x - BALL_WIDTH - 1; /* places ball opposite direction from wall so no longer overlapping */
                         }
 
 
@@ -118,10 +118,72 @@ void process_cond_events(Model *model) {
                     model->ball.y -= overlap_y; /* push up since ball is above */
                 }
             }
+        }
+    }
 
+    /* paddle collision */
+    for (i = 0; i < 2; i++) {
+        if (check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->paddles[i].x, model->paddles[i].y, PADDLE_WIDTH, PADDLE_HEIGHT)) {
 
-            /*TODO: Add ball-paddle collision and drain/game over checks*/
+            /* vertical rebound */
+            if (model->paddles[i].current_slant == 0) {
+                model->ball.vy = -4;
+            } else if (model->paddles[i].current_slant == 1) {
+                model->ball.vy = -6;  
+            } else {
+                model->ball.vy = -8;
+            }
+            
+            /* horizontal rebound based on region */
+            /* left paddle */
+            if (i == 0) {
+                if (model->ball.x > model->paddles[i].x + (PADDLE_WIDTH / 2)) { /* left paddle's inner side (closer to centre of board)*/
+                    
+                    if (model->ball.vx < 0) {
+                        model->ball.vx = -model->ball.vx; /* push toward centre*/
+                    }
 
+                } else { /* left paddle's outer region (closer to left wall)*/
+                    
+                    if (model->ball.vx > 0) {
+                        model->ball.vx = -model->ball.vx; /* push toward left wall*/
+                    }
+
+                }
+
+            } else { /* right paddle */
+                
+                if (model->ball.x < model->paddles[i].x + (PADDLE_WIDTH / 2)) { /* right paddle's inner side (closer to centre of board)*/
+                    
+                    if (model->ball.vx > 0) {
+                        model->ball.vx = -model->ball.vx; /* push toward centre*/
+                    }
+
+                } else { /* right paddle's outer region (closer to right wall)*/
+                    
+                    if (model->ball.vx < 0) {
+                        model->ball.vx = -model->ball.vx; /* push toward right wall*/
+                    }
+
+                }
+            }
+
+            model->ball.y = model->paddles[i].y - BALL_HEIGHT - 1; /* places ball opposite direction from paddle so no longer overlapping */
+        }
+    }
+
+    /* Drain area/game over*/
+
+    if (model->ball.y > 390) {
+        model->balls_remaining--;
+
+        if (model->balls_remaining > 0) { /* reset ball */
+                model->ball.x = 615;
+                model->ball.y = 300;
+                model->ball.vx = 0;
+                model->ball.vy = 0;
+        } else {
+            model->game_over = 1;
         }
     }
 
