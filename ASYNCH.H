@@ -23,7 +23,7 @@ void request_right_paddle_up(Model *model);
 void request_right_paddle_down(Model *model);
 
 /* The 'Space' key is pressed */
-void request_lauch_ball(Model *model);
+void request_launch_ball(Model *model);
 
 /* The 'Esc' key is pressed */
 void request_quit(Model *model);

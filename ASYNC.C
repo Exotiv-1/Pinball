@@ -24,8 +24,8 @@ void request_right_paddle_down(Model *model) {
     model->paddles[1].is_rising = 0;
 }
 
-void request_lauch_ball(Model *model) {
-    if (model->ball.x > 600 && model->ball.vx == 0 && model->ball.vy == 0, model->balls_remaining > 0) {
+void request_launch_ball(Model *model) {
+    if (model->ball.x > 600 && model->ball.vx == 0 && model->ball.vy == 0 && model->balls_remaining > 0) {
         model->ball.vy = -10;
         model->ball.vx = -2;
     }
