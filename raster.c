@@ -71,9 +71,63 @@ void clear_region(UINT32 *base, UINT16 row, UINT16 col, UINT16 length, UINT16 wi
 */
 void plot_pixel(UINT8 *base, UINT16 row, UINT16 col){
 if (col >= 0 && col < SCREEN_WIDTH && row >= 0 && row < SCREEN_HEIGHT){
-    *(base + row * 80 + (col >> 3)) |= 1 << (7 – (col & 7));
+    *(base + row * 80 + (col >> 3)) |= 1 << (7 - (col & 7));
 }
 }
 
+/*----- Function: plot_horizontal_line -----
 
+ PURPOSE: Plot a hoizontal line on the screen. The horizontal line is specified by the leftmost pixel of the line and the length of the line.
+
+ INPUT: Address(UINT8*): to the start of the screen
+        Position(row,col): the coordinates of the leftmost pixel of the horizontal line
+        Length: the lenth in pixels of the line
+
+ OUTPUT: None
+*/
+void plot_horizontal_line(UINT32 *base, UINT16 row, UINT16 col, UINT16 length){
+    UINT16 end;
+	UINT16 x;
+	UINT8 *b;
+	
+	if (row >= SCREEN_HEIGHT || col >= SCREEN_WIDTH){
+        return;
+    }
+    
+	b = (UINT8 *)base;
+    end = col + length;
+    
+    for (x = col; x < end; x++){
+        if (x >= 0 && x < SCREEN_WIDTH && row >= 0 && row < SCREEN_HEIGHT)
+		*(b + row * 80 + (x >> 3)) |= 1 << (7 - (x & 7));
+    }
+}
+
+/*----- Function: plot_vertical_line -----
+
+ PURPOSE: Plot a hoizontal line on the screen. The vertical line is specified by the topmost pixel of the line and the length of the line.
+
+ INPUT: Address(UINT32*): to the start of the screen
+        Position(row,col): the coordinates of the topmost pixel of the vertical line
+        Length: the lenth in pixels of the line
+
+ OUTPUT: None
+*/
+void plot_vertical_line(UINT32 *base, UINT16 row, UINT16 col, UINT16 length){
+    UINT16 end;
+    UINT16 x;
+    UINT8 *b;
+
+    if (row >= SCREEN_HEIGHT || col >= SCREEN_WIDTH){
+        return;
+    }
+
+    b = (UINT8 *)base;
+    end = row + length;
+
+    for (x = row; x < end; x++){
+        if (col >= 0 && col < SCREEN_WIDTH && x >= 0 && x < SCREEN_HEIGHT)
+		*(b + x * 80 + (col >> 3)) |= 1 << (7 - (col & 7));
+    }
+}
   
