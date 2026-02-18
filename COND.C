@@ -81,7 +81,7 @@ void process_cond_events(Model *model) {
 
             /* calculate the distance between centres because dist_X > 0 means ball is to the right and dist_y > 0 ball is below*/
             dist_x = ball_centre_x - bump_centre_x;
-            dist_y - ball_centre_y - bump_centre_y;
+            dist_y = ball_centre_y - bump_centre_y;
 
             /* take the positive distance */
             if (dist_x > 0) {
