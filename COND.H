@@ -2,7 +2,7 @@
 File Name: COND.H
 Team Members: Abdul Mohammad, Paras Pundir, Thomas Gochnia
 
-Declares the condition-based events functions for resolving collisions, scoring, and game over.
+Declares the condition-based events function for resolving collisions, scoring, and game over.
 */
 
 #ifndef COND_H
