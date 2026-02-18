@@ -46,17 +46,23 @@ void init_model(Model *model) {
     model->walls[1].width = 10;
     model->walls[1].height = 400;
 
-    /* launch lane left wall */
-    model->walls[2].x = 600;
+    /* right wall */
+    model->walls[2].x = 590;
     model->walls[2].y = 0;
     model->walls[2].width = 10;
     model->walls[2].height = 400;
 
-    /* launch lane right wall */
-    model->walls[3].x = 630;
+    /* launch lane left wall */
+    model->walls[3].x = 600;
     model->walls[3].y = 0;
     model->walls[3].width = 10;
     model->walls[3].height = 400;
+
+    /* launch lane right wall */
+    model->walls[4].x = 630;
+    model->walls[4].y = 0;
+    model->walls[4].width = 10;
+    model->walls[4].height = 400;
 
     /* bumper with 25 points */
     model->bumpers[0].x = 250;
