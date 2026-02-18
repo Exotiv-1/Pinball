@@ -16,19 +16,19 @@ void init_model(Model *model) {
     model->game_over = 0;
 
     /*ball initial starting position */
-    model->ball.x = 600;
+    model->ball.x = 615;
     model->ball.y = 300;
     model->ball.vx = 0;
     model->ball.vy = 0;
 
     /*left paddle*/
-    model->paddles[0].x = 200;
+    model->paddles[0].x = 280;
     model->paddles[0].y = 350;
     model->paddles[0].current_slant = 0;
     model->paddles[0].is_rising = 0;
 
     /*right paddle*/
-    model->paddles[1].x = 400;
+    model->paddles[1].x = 320;
     model->paddles[1].y = 350;
     model->paddles[1].current_slant = 0;
     model->paddles[1].is_rising = 0;

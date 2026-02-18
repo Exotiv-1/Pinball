@@ -1,0 +1,28 @@
+/*
+File Name: SYNCH.C
+Team Members: Abdul Mohammad, Paras Pundir, Thomas Gochnia
+
+Implements the synch event handlers
+*/
+
+#include "SYNCH.H"
+#include "BALL.H"
+#include "PADDLE.H"
+#include "BUMPER.H"
+#include "SCORE.H"
+
+void process_synch_events(Model *model) {
+    int i;
+
+    move_ball(&model->ball);
+    apply_gravity(&model->ball);
+
+    update_paddle_slant(&model->paddles[0]);
+    update_paddle_slant(&model->paddles[1]);
+
+    for (i = 0; i < NUM_BUMPERS; i++) {
+        update_bumper_flash(&model->bumpers[i]);
+    }
+
+    update_score_display(&model->score);
+}

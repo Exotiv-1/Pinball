@@ -21,5 +21,6 @@ typedef struct {
 
 void score_add(Score *score, UINT16 points);
 void score_reset(Score *score);
+void update_score_display(Score *score);
 
 #endif
