@@ -28,8 +28,3 @@ paddle.o: paddle.c paddle.h
 
 bumper.o: bumper.c bumper.h
 	cc68x -g -c bumper.c
-
-
-#clean up
-clean:
-	rm *.o *.tos

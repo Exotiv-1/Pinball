@@ -76,8 +76,8 @@ void process_cond_events(Model *model) {
             /* get the centres of both ball and bumper to determine the direction of the collision */
             ball_centre_x = model->ball.x + (BALL_WIDTH / 2);
             ball_centre_y = model->ball.y + (BALL_HEIGHT / 2);
-            bump_centre_x = model->bumpers[i].x + (BALL_WIDTH / 2);
-            bump_centre_y = model->bumpers[i].y + (BALL_HEIGHT / 2);
+            bump_centre_x = model->bumpers[i].x + (BUMPER_WIDTH / 2);
+            bump_centre_y = model->bumpers[i].y + (BUMPER_HEIGHT / 2);
 
             /* calculate the distance between centres because dist_X > 0 means ball is to the right and dist_y > 0 ball is below*/
             dist_x = ball_centre_x - bump_centre_x;
