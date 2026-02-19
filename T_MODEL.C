@@ -13,6 +13,7 @@ Test drive to for verifying model implementation and event handling
     - Scrolling back was not possible after running t_model.tos. So it made it hard to read all outputs.
     - Redirecting the output to text file allows for reading all the inputs 
 6. output.txt can be viewed by typing: more output.txt or using another other text editor like Notepad++
+7. Type: Rm *.o *.tos *.txt, to remove all files before compiling again.
 */
 
 #include <stdio.h>
