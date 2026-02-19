@@ -1,0 +1,35 @@
+# Model Test Driver
+t_model: t_model.o model.o asynch.o synch.o cond.o score.o ball.o paddle.o bumper.o
+	cc68x -g t_model.o model.o asynch.o synch.o cond.o score.o ball.o paddle.o bumper.o -o t_model.tos
+
+t_model.o: t_model.c events.h model.h
+	cc68x -g -c T_model.c
+
+model.o: model.c model.h
+	cc68x -g -c model.c
+
+asynch.o: asynch.c asynch.h model.h
+	cc68x -g -c asynch.c
+
+synch.o: synch.c synch.h model.h
+	cc68x -g -c synch.c
+
+cond.o: cond.c cond.h model.h
+	cc68x -g -c cond.c
+
+score.o: score.c score.h
+	cc68x -g -c score.c
+
+ball.o: ball.c ball.h
+	cc68x -g -c ball.c
+
+paddle.o: paddle.c paddle.h
+	cc68x -g -c paddle.c
+
+bumper.o: bumper.c bumper.h
+	cc68x -g -c bumper.c
+
+
+#clean up
+clean:
+	rm *.o *.tos
