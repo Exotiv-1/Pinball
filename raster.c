@@ -78,7 +78,13 @@ void clear_region(UINT32 *base, UINT16 row, UINT16 col, UINT16 length, UINT16 wi
 
             shift_position = (BITS_PER_COL - bits_to_clear) - starting_bit;
             
-            mask = ((1 << (bits_to_clear)) - 1) << shift_position; /*code from stack over flow*/
+            if (bits_to_clear == 32) {/*added due to bug in c*/
+                mask = 0xFFFFFFFFUL;
+            } else {
+                /* 1UL ensures the shift happens in a 32-bit register */
+                mask = ((1UL << bits_to_clear) - 1) << shift_position;
+            }
+
             mask = ~mask; /*flip mask to clear*/
             
             *curr = *curr & mask;
@@ -161,7 +167,12 @@ void plot_rectangle(UINT32 *base, UINT16 row, UINT16 col, UINT16 length, UINT16 
 
             shift_position = (BITS_PER_COL - bits_to_clear) - starting_bit;
             
-            mask = ((1 << (bits_to_clear)) - 1) << shift_position; /*code from stack over flow*/
+            if (bits_to_clear == 32) {/*added due to bug in c*/
+                mask = 0xFFFFFFFFUL;
+            } else {
+                /* 1UL ensures the shift happens in a 32-bit register */
+             mask = ((1UL << bits_to_clear) - 1) << shift_position;
+            }
             
             *curr = *curr | mask;
             
@@ -185,7 +196,7 @@ void plot_rectangle(UINT32 *base, UINT16 row, UINT16 col, UINT16 length, UINT16 
  OUTPUT: None
 */
 void plot_square(UINT32 *base, UINT16 row, UINT16 col, UINT16 side){
-    
+
     UINT32 *start;
     UINT32 *curr;
     
@@ -206,11 +217,10 @@ void plot_square(UINT32 *base, UINT16 row, UINT16 col, UINT16 side){
     /* Calculate starting address */
     start = base + (row * NUM_OF_COL) + (col >> 5);/*(col>>5) = col/32*/
 
-
-    for(i = 0; i < side; i++) {
+    for(i = 0; i < length; i++) {
         starting_bit = (col & 31);/*col&31 = col%32*/
         curr = start + (i * NUM_OF_COL);
-        remaining_width = side;
+        remaining_width = width;
         
         while(remaining_width > 0) {
             /* DETERMINE BITS TO CLEAR */
@@ -224,9 +234,14 @@ void plot_square(UINT32 *base, UINT16 row, UINT16 col, UINT16 side){
             }
 
             shift_position = (BITS_PER_COL - bits_to_clear) - starting_bit;
-            
-            mask = ((1 << (bits_to_clear)) - 1) << shift_position; /*code from stack over flow*/
-            
+
+            if (bits_to_clear == 32) {/*added due to bug in c*/
+                mask = 0xFFFFFFFFUL;
+            } else {
+                /* 1UL ensures the shift happens in a 32-bit register */
+             mask = ((1UL << bits_to_clear) - 1) << shift_position;
+            }
+
             *curr = *curr | mask;
             
             remaining_width = remaining_width - bits_to_clear;
@@ -254,32 +269,67 @@ void plot_square(UINT32 *base, UINT16 row, UINT16 col, UINT16 side){
 
  OUTPUT: None
 */
-void plot_triangle(UINT32 *base, UINT16 row, UINT16 col, UINT16 base, UINT16 height, UINT8 direction){
+
+void plot_triangle(UINT32 *base32, UINT16 row, UINT16 col, UINT16 base, UINT16 height, UINT8 direction){
         
+
     UINT32 *start;
     UINT32 *curr;
-    
     UINT32 mask;
-
     int shift_position;
     int i;
     int remaining_width;
     int starting_bit;
-    int bits_to_clear;
-    
+    int bits_to_set;
+    int current_width;      /* DECLARE THIS */
+    int current_col;        /* DECLARE THIS */
     int NUM_OF_COL;
     int BITS_PER_COL;
+    int bits_to_clear;
     
     NUM_OF_COL = 20;
     BITS_PER_COL = 32;
+    
+    start = base32 + (row * NUM_OF_COL) + (current_col >> 5);/*(col>>5) = col/32*/
 
-    /* Calculate starting address */
-    start = base + (row * NUM_OF_COL) + (col >> 5);/*(col>>5) = col/32*/
 
-    for(i = 0; i < side; i++) {
-        starting_bit = (col & 31);/*col&31 = col%32*/
+    /* Draw triangle row by row */
+    for(i = 0; i < height; i++) 
+    {
+        /* Calculate width and column for this row */
+        if(direction == 0) /* Top-left: grows right and down */
+        {
+            current_width = ((i + 1) * base) / height;
+            current_col = col;
+        }
+        else if(direction == 1) /* Top-right: grows left and down */
+        {
+            current_width = ((i + 1) * base) / height;
+            current_col = col - current_width + 1;
+        }
+        else if(direction == 2) /* Bottom-left: shrinks going down */
+        {
+            current_width = ((height - i) * base) / height;
+            current_col = col;
+        }
+        else if(direction == 3) /* Bottom-right: shrinks going down (FIX: was 4) */
+        {
+            current_width = ((height - i) * base) / height;
+            current_col = col - current_width + 1;
+        }
+        else
+        {
+            return; /* Invalid direction */
+        }
+        
+
+        
+        /* Draw this row */
+        
+        start = base32 + (row * NUM_OF_COL) + (current_col >> 5);/*(col>>5) = col/32*/
+        starting_bit = (current_col & 31);/*col&31 = col%32*/
         curr = start + (i * NUM_OF_COL);
-        remaining_width = side;
+        remaining_width = current_width;
         
         while(remaining_width > 0) {
             /* DETERMINE BITS TO CLEAR */
@@ -294,7 +344,15 @@ void plot_triangle(UINT32 *base, UINT16 row, UINT16 col, UINT16 base, UINT16 hei
 
             shift_position = (BITS_PER_COL - bits_to_clear) - starting_bit;
             
-            mask = ((1 << (bits_to_clear)) - 1) << shift_position; /*code from stack over flow*/
+
+            if (bits_to_clear == 32) {/*added due to bug in c*/
+                mask = 0xFFFFFFFFUL;
+            } else {
+                /* 1UL ensures the shift happens in a 32-bit register */
+             mask = ((1UL << bits_to_clear) - 1) << shift_position;
+            }
+                 
+            /*code from stack over flow*/
             
             *curr = *curr | mask;
             
@@ -308,7 +366,3 @@ void plot_triangle(UINT32 *base, UINT16 row, UINT16 col, UINT16 base, UINT16 hei
 
 
 }
-
-
-
-
