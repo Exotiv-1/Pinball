@@ -20,6 +20,7 @@ void render_left_paddle(const Paddle *paddle, UINT32 *base32);
 void render_right_paddle(const Paddle *paddle, UINT32 *base32);
 void render_bumper(const Bumper *bumper, UINT32 *base32, int is_lit);
 void render_wall(const Wall *wall, UINT32 *base32);
+void render_score(UINT32 current_score, UINT8 *base8);
 
 
 #endif
