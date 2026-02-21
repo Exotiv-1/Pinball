@@ -10,4 +10,97 @@ Implements the functions for every object to appear on the screen
 #include "raster.h"
 #include "BITMAPS.H"
 
-/*TODO: Implement the functions from the header files*/
+
+
+void render_ball(const Ball *ball, UINT8 *base8) {
+    plot_bitmap_8(base8, ball->y, ball->x, BALL_BITMAP, BALL_HEIGHT);
+}
+
+void render_left_paddle(const Paddle *paddle, UINT32 *base32) {
+    const UINT32 *bitmap;
+
+    if (paddle->current_slant == 0) {
+        bitmap = LPD_BITMAP;
+    } else if (paddle->current_slant == 1) {
+        bitmap = LPF_BITMAP;
+    } else {
+        bitmap = LPU_BITMAP;
+    }
+
+    plot_bitmap_32(base32, paddle->y, paddle->x, bitmap, 32);
+}
+
+void render_right_paddle(const Paddle *paddle, UINT32 *base32) {
+    const UINT32 *bitmap;
+
+    if (paddle->current_slant == 0) {
+        bitmap = RPD_BITMAP;
+    } else if (paddle->current_slant == 1) {
+        bitmap = RPF_BITMAP;
+    } else {
+        bitmap = RPU_BITMAP;
+    }
+
+    plot_bitmap_32(base32, paddle->y, paddle->x, bitmap, 32);
+}
+
+void render_bumper(const Bumper *bumper, UINT32 *base32, int is_lit) {
+    const UINT32 *bitmap;
+
+    if (bumper->value == 25) {
+        if (is_lit == 1) {
+            bitmap = WB25_BITMAP;
+        } else {
+            bitmap = BLB25_BITMAP;
+        }
+    } else if (bumper->value == 50) {
+        if (is_lit  == 1) {
+            bitmap = WB50_BITMAP;
+        } else {
+            bitmap = BLB50_BITMAP;
+        }
+    } else {
+        if (is_lit == 1) {
+            bitmap = WB100_BITMAP;
+        } else {
+            bitmap = BLB100_BITMAP;
+        }
+    }
+
+    plot_bitmap_32(base32, bumper->y, bumper->x, bitmap, BUMPER_HEIGHT);
+}
+
+void render_wall(const Wall *wall, UINT32 *base32) {
+    /* TODO: Implement using plot_rectangle from raster
+    plot_rectangle(base32, wall->y, wall->x, wall->height, wall->width);*/
+}
+
+void render_score(UINT32 current_score, UINT8 *base8) {
+    /*TODO: implement using print_string from the raster*/
+}
+
+
+void render_model(const Model *model, UINT32 *base32) {
+    int i;
+    UINT8 *base8 = (UINT8 *)base32;
+
+    clear_screen(base32);
+
+    for (i = 0; i < NUM_WALLS; i++) {
+        render_wall(&model->walls[i], base32);
+    }
+
+    for (i = 0; i < NUM_BUMPERS; i++) {
+        render_bumper(&model->bumpers[i], base32, model->bumpers[i].is_lit);
+    }
+
+    render_left_paddle(&model->paddles[0], base32);
+    render_right_paddle(&model->paddles[1], base32);
+
+    if (model->balls_remaining > 0) {
+        render_ball(&model->ball, base8);
+    }
+
+    render_score(model->score.value, base8);
+
+}
