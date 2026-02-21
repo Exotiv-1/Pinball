@@ -2,7 +2,7 @@
 File Name: T_Model.C
 Team Members: Abdul Mohammad, Paras Pundir, Thomas Gochnia
 
-Test drive to for verifying model implementation and event handling
+Test driver for verifying model implementation and event handling
 
 ============================ Compiling Steps =========================
 1. Place all files somewhere in Steem 'D:' 
@@ -16,7 +16,6 @@ Test drive to for verifying model implementation and event handling
 7. Type: Rm *.o *.tos *.txt, to remove all files before compiling again.
 */
 
-#include <stdio.h>
 #include "MODEL.H"
 #include "EVENTS.H"
 
