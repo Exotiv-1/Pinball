@@ -1,6 +1,4 @@
 #include "raster.h"
-#include <stdio.h>
-#include <osbind.h>
 #define SCREEN_WIDTH 640
 #define SCREEN_HEIGHT 400
 
