@@ -12,8 +12,8 @@ Implements the functions for every object to appear on the screen
 
 
 
-void render_ball(const Ball *ball, UINT8 *base8) {
-    plot_bitmap_8(base8, ball->y, ball->x, BALL_BITMAP, BALL_HEIGHT);
+void render_ball(const Ball *ball, UINT16 *base16) {
+    plot_bitmap_16(base16, ball->y, ball->x, BALL16_BITMAP, BALL_HEIGHT);
 }
 
 void render_left_paddle(const Paddle *paddle, UINT32 *base32) {
@@ -82,7 +82,7 @@ void render_score(UINT32 current_score, UINT8 *base8) {
 
 void render_model(const Model *model, UINT32 *base32) {
     int i;
-    UINT8 *base8 = (UINT8 *)base32;
+    UINT16 *base16 = (UINT16 *)base32;
 
     clear_screen(base32);
 
@@ -98,9 +98,9 @@ void render_model(const Model *model, UINT32 *base32) {
     render_right_paddle(&model->paddles[1], base32);
 
     if (model->balls_remaining > 0) {
-        render_ball(&model->ball, base8);
+        render_ball(&model->ball, base16);
     }
 
-    render_score(model->score.value, base8);
+    /*render_score(model->score.value, base16);*/
 
 }
