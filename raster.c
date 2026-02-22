@@ -170,7 +170,6 @@ void plot_line(UINT32 *base, UINT16 start_row, UINT16 start_col, UINT16 end_row,
 	int err;
 	int e2;
 	
-	b = (UINT8 *)base;
 	
 	x0 = start_col;
 	x1 = end_col;
