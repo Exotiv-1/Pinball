@@ -16,17 +16,27 @@ int main()
     plot_pixel_test_cross();
     Cnecin();
 
-    /* 2. Test Rectangle */
+    /* 2. Test Lines (NEW) */
+    plot_horizontal_line_test();
+    plot_vertical_line_test();
+    plot_line_test_angles();
+
+    /* 3. Test Text (NEW) */
+    plot_character_test();
+    plot_string_test();
+
+    /* 4. Test Rectangle */
     plot_rectangle_test_growing();
+    plot_rectangle_test_moving();
     
-    /* 3. Test Square */
+    /* 5. Test Square */
     plot_square_test_concentric();
     
-    /* 4. Test Triangle */
+    /* 6. Test Triangle */
     plot_triangle_test_directions(); /* Shows all 4 directions at once */
     Cnecin();
     
-    /* 5. Test Clear Region (Your existing test) */
+    /* 7. Test Clear Region */
     clr_region_test_every_col_row();
     
     return 0;
@@ -58,6 +68,95 @@ void plot_pixel_test_cross()
         plot_pixel(base8, i, i);           /* Top-Left to Bottom-Right */
         plot_pixel(base8, i, 639 - i);     /* Top-Right to Bottom-Left */
     }
+}
+
+/* -------------------------------------------------------------------------- */
+/* LINE TESTS (NEW)                            */
+/* -------------------------------------------------------------------------- */
+
+void plot_horizontal_line_test()
+{
+    UINT32 *base32 = Physbase();
+    int i;
+    
+    disable_cursor();
+    fill_screen(base32, 0);
+
+    /* Draw a staircase of horizontal lines */
+    for(i = 0; i < 400; i += 20) {
+        plot_horizontal_line(base32, i, i, 100);
+    }
+    Cnecin();
+}
+
+void plot_vertical_line_test()
+{
+    UINT32 *base32 = Physbase();
+    int i;
+    
+    disable_cursor();
+    fill_screen(base32, 0);
+
+    /* Draw a staircase of vertical lines */
+    for(i = 0; i < 640; i += 32) {
+        plot_vertical_line(base32, i/2, i, 100);
+    }
+    Cnecin();
+}
+
+void plot_line_test_angles()
+{
+    UINT32 *base32 = Physbase();
+    int i;
+    
+    disable_cursor();
+    fill_screen(base32, 0);
+
+    /* Draw a starburst pattern from the center to test Bresenham logic */
+    /* Center is 200 (row), 320 (col) */
+    for(i = 0; i < 640; i += 40) {
+        plot_line(base32, 200, 320, 0, i);     /* Top edge */
+        plot_line(base32, 200, 320, 399, i);   /* Bottom edge */
+    }
+    for(i = 0; i < 400; i += 40) {
+        plot_line(base32, 200, 320, i, 0);     /* Left edge */
+        plot_line(base32, 200, 320, i, 639);   /* Right edge */
+    }
+    Cnecin();
+}
+
+/* -------------------------------------------------------------------------- */
+/* TEXT TESTS (NEW)                            */
+/* -------------------------------------------------------------------------- */
+
+void plot_character_test()
+{
+    UINT8 *base8 = (UINT8 *)Physbase();
+    
+    disable_cursor();
+    fill_screen((UINT32*)base8, 0);
+
+    /* Plot some basic characters to verify font lookup */
+    plot_character(base8, 100, 100, 'A');
+    plot_character(base8, 100, 110, 'B');
+    plot_character(base8, 100, 120, 'C');
+    plot_character(base8, 100, 130, '1');
+    plot_character(base8, 100, 140, '2');
+    plot_character(base8, 100, 150, '3');
+    Cnecin();
+}
+
+void plot_string_test()
+{
+    UINT8 *base8 = (UINT8 *)Physbase();
+    
+    disable_cursor();
+    fill_screen((UINT32*)base8, 0);
+
+    /* Plot full strings */
+    plot_string(base8, 200, 200, "HELLO WORLD!");
+    plot_string(base8, 220, 200, "TESTING RASTER LIBRARY");
+    Cnecin();
 }
 
 /* -------------------------------------------------------------------------- */

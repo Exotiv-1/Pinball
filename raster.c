@@ -1,8 +1,12 @@
+
+
 #include "raster.h"
+#include "font.h"
 #include <stdio.h>
 #include <osbind.h>
 #define SCREEN_WIDTH 640
 #define SCREEN_HEIGHT 400
+
 
 /*----- Function: clear_screen -----
 v
@@ -108,11 +112,222 @@ void clear_region(UINT32 *base, UINT16 row, UINT16 col, UINT16 length, UINT16 wi
  OUTPUT: None
 
 */
-void plot_pixel(UINT8 *base, UINT16 row, UINT16 col){
+void plot_pixel(UINT8 *base, UINT16 row, UINT16 col) {
 if (col >= 0 && col < SCREEN_WIDTH && row >= 0 && row < SCREEN_HEIGHT){
-    *(base + row * 80 + (col >> 3)) |= 1 << (7 – (col & 7));
+    *(base + row * 80 + (col >> 3)) |= 1 << (7 - (col & 7));
 }
 }
+
+/*----- Function: plot_horizontal_line -----
+
+ PURPOSE: Plot a hoizontal line on the screen. The horizontal line is specified by the leftmost pixel of the line and the length of the line.
+
+ INPUT: Address(UINT8*): to the start of the screen
+        Position(row,col): the coordinates of the leftmost pixel of the horizontal line
+        Length: the lenth in pixels of the line
+
+ OUTPUT: None
+*/
+void plot_horizontal_line(UINT32 *base, UINT16 row, UINT16 col, UINT16 length){
+	UINT16 end; /* last column to draw (after clipping) */
+	UINT16 x; /* current column being drawn */
+	UINT32 Uone = 1;
+
+	if (row >= SCREEN_HEIGHT || col >= SCREEN_WIDTH) { /* Reject if starting point is outside screen */
+        return;
+    }
+    
+    end = col + length; /* Compute end column of the line */
+	
+	if (end > SCREEN_WIDTH) { /* Clip to right edge of screen */
+		end = SCREEN_WIDTH;
+	}
+	
+    for (x = col; x < end; x++) { /* Draw pixel-by-pixel across the row */
+        base[(row << 4) + (row << 2) + (x >> 5)] |= (Uone << (31 - (x & 31)));
+		/* 
+           Each screen row has 20 UINT32 long words (640 / 32).
+           (x >> 5) selects which 32-pixel long word contains x.
+           (x & 31) selects which bit inside that long word.
+        */
+    }
+}
+
+/*----- Function: plot_vertical_line -----
+
+ PURPOSE: Plot a hoizontal line on the screen. The vertical line is specified by the topmost pixel of the line and the length of the line.
+
+ INPUT: Address(UINT32*): to the start of the screen
+        Position(row,col): the coordinates of the topmost pixel of the vertical line
+        Length: the lenth in pixels of the line
+
+ OUTPUT: None
+*/
+void plot_vertical_line(UINT32 *base, UINT16 row, UINT16 col, UINT16 length){
+    UINT16 end; /* last row to draw (after clipping) */
+	UINT16 y; /* current row being drawn */
+	UINT32 Uone = 1;
+
+	if (row >= SCREEN_HEIGHT || col >= SCREEN_WIDTH) { /* Reject if starting point is outside screen */
+        return;
+    }
+    
+    end = row + length; /* Compute end row of the line */
+	
+	if (end > SCREEN_HEIGHT) { /* Clip to bottom of screen */
+		end = SCREEN_HEIGHT;
+	}
+	
+    for (y = row; y < end; y++) { /* Draw pixel-by-pixel down the column */
+        base[(y << 4) + (y << 2) + (col >> 5)] |= (Uone << (31 - (col & 31)));
+		/*
+           y * 20 moves to correct screen row.
+           (col >> 5) selects which 32-bit long word.
+           (col & 31) selects bit inside that long word.
+           Column stays constant for vertical line.
+        */
+    }
+}
+
+/*----- Function: plot_line -----
+
+ PURPOSE: Plots a line on the screen between the two given points.
+
+ INPUT: Address(UINT32*): to the start of the screen
+        Position(start_row,start_col): the coordinates of the start of the line
+        Position(end_row,end_col): the coordinates of the end of the line
+
+ OUTPUT: None
+*/
+void plot_line(UINT32 *base, UINT16 start_row, UINT16 start_col, UINT16 end_row, UINT16 end_col){
+	UINT32 Uone = 1;
+	/* Current pixel position */
+	int x0;
+	int y0;
+	/* Target pixel position */
+	int x1;
+	int y1;
+	/* Distance in x and y directions */
+	int dstx; /*delta x*/
+	int dsty; /*delta y*/
+	int sx; /*direction left and right*/
+	int sy; /*direction up and down*/
+	int err;
+	int e2;
+	
+	b = (UINT8 *)base;
+	
+	x0 = start_col;
+	x1 = end_col;
+	y0 = start_row;
+	y1 = end_row;
+	
+	dstx = x1 - x0;
+	if (dstx < 0) { /* Make distances positive (absolute values) */
+		dstx = -dstx;
+	}
+	
+	dsty = y1 - y0;
+	if (dsty < 0) {
+		dsty = -dsty;
+	}
+
+	if (x0 < x1) {  /* Determine direction of movement */
+		sx = 1;
+	}
+	else {			/*Left Or Right*/
+		sx = -1;
+	}
+	
+	if (y0 < y1) {  /*Up Or Down*/
+		sy = 1;
+	}
+	else {
+		sy = -1;
+	}
+	
+	/* Decision error used by Bresenham */
+	err = dstx - dsty;
+	
+	while(1) {
+		
+		if (x0 < 0 || x0 >= SCREEN_WIDTH || y0 < 0 || y0 >= SCREEN_HEIGHT) { /* Stop completely if we leave screen bounds */
+			return;
+		}
+
+		base[(y0 << 4) + (y0 << 2) + (x0 >> 5)] |= (Uone << (31 - (x0 & 31))); /* Set pixel using 32-bit screen memory */
+		
+		if(x0 == x1 && y0 == y1) { /* If we've reached the end point, stop */
+			break;
+		}
+		
+		e2 = err << 1; /* Doubling the current error*/
+		
+		if (e2 > -dsty) { /* Move horizontally if needed */
+			err -= dsty;
+			x0 += sx;
+		}
+		if (e2 < dstx) { /* Move vertically if needed */
+			err += dstx;
+			y0 += sy;
+		}
+	}
+}
+
+/*----- Function: plot_character -----
+
+ PURPOSE: Plots a single character, as a bitmap from a font table, to the screen.
+
+ INPUT: Address(UINT32*): to the start of the screen
+        Position(row,col): the coordinates of the top left pixel of the character
+        ch(char): the character to be written to the screen
+
+ OUTPUT: None
+*/
+void plot_character(UINT8 *base, UINT16 row, UINT16 col, char ch){
+	UINT16 frow, fcol;
+	UINT16 bits;
+	UINT16 screen_row, screen_col;
+	UINT32 Uone = 1;
+
+	/* Only allow printable ASCII characters (space to ~) */
+	if (ch < 32 || ch > 126){
+		return;
+	}
+	/* Loop through each row of the 8x8 character bitmap */
+	for (frow = 0; frow < 8; frow++){
+		bits = font[(ch - 32) * 8 + frow]; /* Get the byte representing this row of the character */
+		screen_row = row + frow; /* Compute the screen row where this font row will be drawn */
+		
+		/* Loop through each bit (pixel) in this font row */
+		for (fcol = 0; fcol < 8; fcol++) { 
+			if (bits & (Uone << (7 - fcol))) { /* Check if the current bit is set (pixel should be drawn) */
+				screen_col = col + fcol; /* Compute actual screen column */
+				*(base + (screen_row << 6) + (screen_row << 4) + (screen_col >> 3)) |= Uone << (7 - (screen_col & 7)); /* Set the corresponding pixel on the screen */
+			}
+		}
+	}
+}
+
+/*----- Function: plot_string -----
+
+ PURPOSE: Plots a string, as a sequence of bitmaps from a font table, to the screen.
+
+ INPUT: Address(UINT32*): to the start of the screen
+        Position(row,col): the coordinates of the top left pixel of the string
+        ch(c-string): the string to be written to the screen
+
+ OUTPUT: None
+*/
+void plot_string(UINT8 *base, UINT16 row, UINT16 col, char *ch){
+	while (*ch != '\0'){
+		plot_character(base, row, col, *ch);
+		col += 8;
+		ch++;
+	}
+}
+
+
 
 
 /*----- Function: plot_rectangle -----
@@ -366,3 +581,4 @@ void plot_triangle(UINT32 *base32, UINT16 row, UINT16 col, UINT16 base, UINT16 h
 
 
 }
+

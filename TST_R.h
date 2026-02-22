@@ -24,6 +24,11 @@ void clr_region_test_all_rows();
 void plot_pixel_test_corners();
 void plot_pixel_test_cross();
 
+/* Line Tests (NEW) */
+void plot_horizontal_line_test();
+void plot_vertical_line_test();
+void plot_line_test_angles();
+
 /* Plot Rectangle Tests */
 void plot_rectangle_test_growing();
 void plot_rectangle_test_moving();
@@ -34,5 +39,9 @@ void plot_square_test_concentric();
 /* Plot Triangle Tests */
 void plot_triangle_test_directions();
 void plot_triangle_test_growing(UINT8 direction);
+
+/* Text Tests (NEW) */
+void plot_character_test();
+void plot_string_test();
 
 #endif
