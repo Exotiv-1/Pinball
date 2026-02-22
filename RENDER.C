@@ -71,8 +71,7 @@ void render_bumper(const Bumper *bumper, UINT32 *base32, int is_lit) {
 }
 
 void render_wall(const Wall *wall, UINT32 *base32) {
-    /* TODO: Implement using plot_rectangle from raster
-    plot_rectangle(base32, wall->y, wall->x, wall->height, wall->width);*/
+    plot_rectangle(base32, wall->y, wall->x, wall->height, wall->width);
 }
 
 void render_score(UINT32 current_score, UINT8 *base8) {

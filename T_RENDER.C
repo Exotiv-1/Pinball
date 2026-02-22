@@ -22,6 +22,8 @@ Test driver for verifying the render implementation
 /*initialize the board with standard layout*/
 void initial_data(Model *model);
 
+void disable_cursor();
+
 
 void initial_data(Model *model) {
     int i;
@@ -97,8 +99,10 @@ int main() {
 
     initial_data(&model);
 
+    disable_cursor();
     render_model(&model, base32);
-    Cconin();
+    disable_cursor();
+    Cnecin();
     clear_screen(base32);
 
     model.paddles[0].current_slant = 2;
@@ -108,8 +112,16 @@ int main() {
     model.ball.y = 140;
 
     render_model(&model, base32);
-    Cconin();
+    disable_cursor();
+    Cnecin();
     clear_screen(base32);
 
     return 0;
+}
+
+
+void disable_cursor()
+{
+    printf("\033f");
+    fflush(stdout);
 }
