@@ -170,7 +170,6 @@ void plot_line(UINT32 *base, UINT16 start_row, UINT16 start_col, UINT16 end_row,
 	int err;
 	int e2;
 	
-	b = (UINT8 *)base;
 	
 	x0 = start_col;
 	x1 = end_col;
@@ -280,4 +279,202 @@ void plot_string(UINT8 *base, UINT16 row, UINT16 col, char *ch){
 		col += 8;
 		ch++;
 	}
+}
+
+/*----- Function: plot_bitmap_8 -----
+
+ PURPOSE: Plots a bitmap to the screen given by the top left pixel of the bitmap and the height of bitmap.
+
+ INPUT: Address(UINT16*): to the start of the screen
+        Position(row,col): the coordinates of the top left pixel of the bitmap
+        Height: the lenth (number of rows) of the height in pixels of the bitmap
+
+ OUTPUT: None
+*/
+void plot_bitmap_8(UINT8 *base, UINT16 row, UINT16 col, const UINT8 *bitmap, UINT16 height) {
+    int i;
+    UINT8 shift;
+    UINT8 *target_byte;
+
+    /* find the pixels needed to shift right to match x coordinate*/
+    shift = col & 7;
+
+    for (i = 0; i < height; i++) {
+
+        /* checks if the drawing is going off the top or bottom of the screen*/
+        if ((row + i) >= 0 && (row + i) < 400) {
+            
+            /* find the memory address for this row */
+            target_byte = base + (((row + i) << 6) + ((row + i) << 4)) + (col >> 3);
+                                /* (row + i) * 64*/  /*(row + i) * 16*/  /* col / 8*/
+
+            /* draws only if the first byte is on the screen*/
+            if (col >= 0 && col < 640) {
+                /*draw the first half of the image that fits into the current byte*/
+                *target_byte |= (bitmap[i] >> shift);
+            }
+
+            /* draws only if it is not the very last byte of the row */
+            if (shift > 0 && (col >> 3) < 79 ) {
+                *(target_byte + 1) |= (bitmap[i] << (8 - shift)); /*the image is not aligned, draws the leftover pixels into the byte on the right*/
+            }
+        
+        }
+    }
+}
+
+
+/*----- Function: plot_bitmap_16 -----
+
+ PURPOSE: Plots a bitmap to the screen given by the top left pixel of the bitmap and the height of bitmap.
+
+ INPUT: Address(UINT16*): to the start of the screen
+        Position(row,col): the coordinates of the top left pixel of the bitmap
+        Height: the lenth (number of rows) of the height in pixels of the bitmap
+
+ OUTPUT: None
+*/
+void plot_bitmap_16(UINT16 *base, UINT16 row, UINT16 col, const UINT16 *bitmap, UINT16 height) {
+    int i;
+    UINT16 shift;
+    UINT16 *target_word;
+
+    /* find the pixels needed to shift right to match x coordinate*/
+    shift = col & 15;
+
+    for (i = 0; i < height; i++) {
+
+        /* checks if the drawing is going off the top or bottom of the screen*/
+        if ((row + i) >= 0 && (row + i) < 400) {
+            
+            /* find the memory address for this row */
+            target_word = base + (((row + i) << 5) + ((row + i) << 3)) + (col >> 4);
+                                /* (row + i) * 32*/  /*(row + i) * 8*/  /* col / 16*/
+
+            /* draws only if the first word is on the screen*/
+            if (col >= 0 && col < 640) {
+                /*draw the first half of the image, that fits, into the current word*/
+                *target_word |= (bitmap[i] >> shift);
+            }
+
+            /* draws only if it is not the very last word of the row */
+            if (shift > 0 && (col >> 4) < 39 ) {
+                *(target_word + 1) |= (bitmap[i] << (16 - shift)); /*the image is not aligned, draws the leftover pixels into the word on the right*/
+            }
+        
+        }
+    }
+}
+
+
+/*----- Function: plot_bitmap_32 -----
+
+ PURPOSE: Plots a bitmap to the screen given by the top left pixel of the bitmap and the height of bitmap.
+
+ INPUT: Address(UINT32*): to the start of the screen
+        Position(row,col): the coordinates of the top left pixel of the bitmap
+        Height: the lenth (number of rows) of the height in pixels of the bitmap
+
+ OUTPUT: None
+*/
+void plot_bitmap_32(UINT32 *base, UINT16 row, UINT16 col, const UINT32 *bitmap, UINT16 height) {
+    int i;
+    UINT32 shift;
+    UINT32 *target_longword;
+
+    /* find the pixels needed to shift right to match x coordinate*/
+    shift = col & 31;
+
+    for (i = 0; i < height; i++) {
+
+        /* checks if the drawing is going off the top or bottom of the screen*/
+        if ((row + i) >= 0 && (row + i) < 400) {
+            
+            /* find the memory address for this row */
+            target_longword = base + (((row + i) << 4) + ((row + i) << 2)) + (col >> 5);
+                                /* (row + i) * 16*/  /*(row + i) * 4*/  /* col / 32*/
+
+            /* draws only if the first longword is on the screen*/
+            if (col >= 0 && col < 640) {
+                /*draw the first half of the image, that fits, into the current longword*/
+                *target_longword |= (bitmap[i] >> shift);
+            }
+
+            /* draws only if it is not the very last longword of the row */
+            if (shift > 0 && (col >> 5) < 19 ) {
+                *(target_longword + 1) |= (bitmap[i] << (32 - shift)); /*the image is not aligned, draws the leftover pixels into the longword on the right*/
+            }
+        
+        }
+    }
+}
+
+/*----- Function: plot_rectangle -----
+
+ PURPOSE: Plots a rectangle on the screen given by the top left pixel, and the length and width of the rectangle.
+
+ INPUT: Address(UINT32*): to the start of the screen
+        Position(row,col): the coordinates of the top left pixel of the rectangle
+        Length: the lenth (number of rows) in pixels of the rectangle
+        Width: the width (number of columns) in pixels of the rectangle
+
+ OUTPUT: None
+*/
+void plot_rectangle(UINT32 *base, UINT16 row, UINT16 col, UINT16 length, UINT16 width){
+
+    UINT32 *start;
+    UINT32 *curr;
+    
+    UINT32 mask;
+
+    int shift_position;
+    int i;
+    int remaining_width;
+    int starting_bit;
+    int bits_to_clear;
+    
+    int NUM_OF_COL;
+    int BITS_PER_COL;
+    
+    NUM_OF_COL = 20;
+    BITS_PER_COL = 32;
+
+    /* Calculate starting address */
+    start = base + (row * NUM_OF_COL) + (col >> 5);/*(col>>5) = col/32*/
+
+
+    for(i = 0; i < length; i++) {
+        starting_bit = (col & 31);/*col&31 = col%32*/
+        curr = start + (i * NUM_OF_COL);
+        remaining_width = width;
+        
+        while(remaining_width > 0) {
+            /* DETERMINE BITS TO CLEAR */
+            /*if the clear region fits wintin one col*/
+            if((BITS_PER_COL - starting_bit) >= remaining_width) {
+                bits_to_clear = remaining_width;
+            }
+            /*clear region does not fit with col*/
+            else {
+                bits_to_clear = BITS_PER_COL - starting_bit;
+            }
+
+            shift_position = (BITS_PER_COL - bits_to_clear) - starting_bit;
+            
+            if (bits_to_clear == 32) {/*added due to bug in c*/
+                mask = 0xFFFFFFFFUL;
+            } else {
+                /* 1UL ensures the shift happens in a 32-bit register */
+             mask = ((1UL << bits_to_clear) - 1) << shift_position;
+            }
+            
+            *curr = *curr | mask;
+            
+            remaining_width = remaining_width - bits_to_clear;
+
+            /* DETERMINE HOW TO END LOOP */
+            starting_bit = 0;
+            curr++;
+        }
+    }
 }

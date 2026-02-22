@@ -11,7 +11,8 @@ Declares all the bitmaps for all the objects.
 #include "TYPES.H"
 
 
-extern const UINT8 BALL_BITMAP[8];
+
+extern const UINT16 BALL16_BITMAP[16];
 
 extern const UINT32 WB25_BITMAP[32]; /* white bumper with 25*/
 extern const UINT32 WB50_BITMAP[32]; /* white bumper with 50*/
