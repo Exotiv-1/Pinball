@@ -52,11 +52,6 @@ void initial_data(Model *model) {
     model->paddles[1].current_slant = 0;
     model->paddles[1].is_rising = 0;
 
-    for (i = 0; i < 2; i++) {
-        model->paddles[i].current_slant = 0;
-        model->paddles[i].is_rising = 0;
-    }
-
     /* bumper with 100 points */
     model->bumpers[2].x = 300;
     model->bumpers[2].y = 100;
@@ -93,6 +88,17 @@ void initial_data(Model *model) {
     model->walls[4].width = 10;
     model->walls[4].height = 400;
 
+    /*horizontal wall to the left of the left paddle */
+    model->walls[5].x = 10;
+    model->walls[5].y = 350;
+    model->walls[5].width = 111;
+    model->walls[5].height = 10;
+
+    /*horizontal wall to the right of the right*/
+    model->walls[6].x = 359;
+    model->walls[6].y = 350;
+    model->walls[6].width = 300;
+    model->walls[6].height = 10;
 
 }
 
@@ -191,6 +197,86 @@ int main() {
         print_model_state(&model);
     }
     printf("Expected: vy flips from -5 to 5\n");
+
+    /* Top left corner collision */
+    printf("\n =========================== Top Left Corner Collision ============================\n");
+    /* top wall is at x = 0, y = 0, height = 10* and left wall is at x = 0, width = 10 */
+    model.ball.x = 15;
+    model.ball.y = 15;
+    model.ball.vx = -5; /*moving up and left*/
+    model.ball.vy = -5; 
+
+    printf("Start: ");
+    print_model_state(&model);
+
+    /*Expected: both vx and vy flip*/
+    for (i = 0; i < 3; i++) {
+        process_synch_events(&model);
+        process_cond_events(&model);
+        printf("Tick %d: ", i + 1);
+        print_model_state(&model);
+    }
+    printf("Expected: both vx and vy flip \n");
+
+    /* bottom left corner collision */
+    printf("\n =========================== Bottom Left Corner Collision ============================\n");
+    /* left wall is at x = 0, y = 0, width = 10*/
+    model.ball.x = 11;
+    model.ball.y = 332;
+    model.ball.vx = -5; 
+    model.ball.vy = 5; /*moving down and left*/
+
+    printf("Start: ");
+    print_model_state(&model);
+
+    /*Expected: both vx and vy flip*/
+    for (i = 0; i < 3; i++) {
+        process_synch_events(&model);
+        process_cond_events(&model);
+        printf("Tick %d: ", i + 1);
+        print_model_state(&model);
+    }
+    printf("Expected: both vx and vy flip \n");
+
+    /* bottom right corner collision */
+    printf("\n =========================== Bottom Right Corner Collision ============================\n");
+    /* right wall is at x = 590*/
+    model.ball.x = 570;
+    model.ball.y = 332;
+    model.ball.vx = 5; /*moving down and right*/
+    model.ball.vy = 5; 
+
+    printf("Start: ");
+    print_model_state(&model);
+
+    /*Expected: both vx and vy flip*/
+    for (i = 0; i < 3; i++) {
+        process_synch_events(&model);
+        process_cond_events(&model);
+        printf("Tick %d: ", i + 1);
+        print_model_state(&model);
+    }
+    printf("Expected: both vx and vy flip \n");
+
+    /* left floor collision */
+    printf("\n =========================== Left Floor Collision ============================\n");
+    /* left floor is at x = 10*/
+    model.ball.x = 50;
+    model.ball.y = 335;
+    model.ball.vx = 0; /*moving down*/
+    model.ball.vy = 5; 
+
+    printf("Start: ");
+    print_model_state(&model);
+
+    /*Expected: vx becomes 5 and vy becomes -5*/
+    for (i = 0; i < 3; i++) {
+        process_synch_events(&model);
+        process_cond_events(&model);
+        printf("Tick %d: ", i + 1);
+        print_model_state(&model);
+    }
+    printf("Expected: vx becomes 5 and vy becomes -5 \n");
 
     printf("\n =========================== Bumper Collision ============================\n");
     /*Bumper[2] is at x = 300, y = 100, size 32x32*/
