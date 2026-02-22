@@ -75,22 +75,21 @@ const UINT32 WB25_BITMAP[32] = { /* white bumper with 25*/
 
 
 void test_plot_bitmap_32(UINT32 *base32) {
-    UINT32 *base = (UINT32 *)base32;
-    
+  
     /*Perfectly aligned, shift = 0*/
-    plot_bitmap_32(base, 300, 320, WB25_BITMAP, 32);
+    plot_bitmap_32(base32, 300, 320, WB25_BITMAP, 32);
 
     /* not aligned, shift = 27*/
-    plot_bitmap_32(base, 300, 347, WB25_BITMAP, 32);
+    plot_bitmap_32(base32, 300, 347, WB25_BITMAP, 32);
 
     /* top left corner*/
-    plot_bitmap_32(base, 30, 0, WB25_BITMAP, 32);
+    plot_bitmap_32(base32, 30, 0, WB25_BITMAP, 32);
 
     /* should draw first 16 pixels, then the rest clip off the right side, no warp around*/
-    plot_bitmap_32(base, 50, 624, WB25_BITMAP, 32);
+    plot_bitmap_32(base32, 50, 624, WB25_BITMAP, 32);
 
     /* should draw nothing, since off screen */
-    plot_bitmap_32(base, 200, 640, WB25_BITMAP, 32);
+    plot_bitmap_32(base32, 200, 640, WB25_BITMAP, 32);
 
 
 }
