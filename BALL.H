@@ -12,8 +12,8 @@ ball's movement and gravity
 
 #include "TYPES.H"
 
-#define BALL_WIDTH  8
-#define BALL_HEIGHT 8
+#define BALL_WIDTH  16
+#define BALL_HEIGHT 16
 
 typedef struct {
     int x; /* current x postion */
