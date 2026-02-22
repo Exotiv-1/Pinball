@@ -2,8 +2,8 @@
 t_model: t_model.o model.o asynch.o synch.o cond.o score.o ball.o paddle.o bumper.o
 	cc68x -g t_model.o model.o asynch.o synch.o cond.o score.o ball.o paddle.o bumper.o -o t_model.tos
 
-t_render: t_render.o render.o raster.o model.o bitmaps.o score.o
-	cc68x -g t_render.o render.o raster.o model.o bitmaps.o score.o -o t_render.tos
+t_render: t_render.o render.o raster.o model.o bitmaps.o score.o font.o
+	cc68x -g t_render.o render.o raster.o model.o bitmaps.o score.o font.o -o t_render.tos
 
 t_rast: t_raster.o raster.o font.o
 	cc68x -g t_rast.o raster.o font.o -o t_rast.tos
