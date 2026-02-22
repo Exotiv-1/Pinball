@@ -15,7 +15,7 @@ Test driver for verifying model implementation and event handling
 6. output.txt can be viewed by typing: more output.txt or using another other text editor like Notepad++
 7. Type: Rm *.o *.tos *.txt, to remove all files before compiling again.
 */
-
+#include <stdio.h>
 #include "MODEL.H"
 #include "EVENTS.H"
 
@@ -133,9 +133,9 @@ int main() {
 
 
     /* Wall Collision */
-    printf("\n =========================== Wall Collision ============================\n");
+    printf("\n =========================== Right Wall Collision ============================\n");
     /* right wall is at x = 590*/
-    model.ball.x = 580;
+    model.ball.x = 570;
     model.ball.y = 200;
     model.ball.vx = 5; /*moving right*/
     model.ball.vy = 0;
@@ -144,7 +144,7 @@ int main() {
     print_model_state(&model);
 
     /*Expected: vx flips from 5 to -5 */
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < 3; i++) {
         process_synch_events(&model);
         process_cond_events(&model);
         printf("Tick %d: ", i + 1);
@@ -155,7 +155,7 @@ int main() {
     /* Left wall collision */
     printf("\n =========================== Left Wall Collision ============================\n");
     /* left wall is at x = 0*/
-    model.ball.x = 10;
+    model.ball.x = 15;
     model.ball.y = 200;
     model.ball.vx = -5; /*moving left*/
     model.ball.vy = 0;
@@ -164,7 +164,7 @@ int main() {
     print_model_state(&model);
 
     /*Expected: vx flips from -5 to 5*/
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < 3; i++) {
         process_synch_events(&model);
         process_cond_events(&model);
         printf("Tick %d: ", i + 1);
@@ -176,7 +176,7 @@ int main() {
     printf("\n =========================== Top Wall Collision ============================\n");
     /* top wall is at x = 0, y = 0, height = 10*/
     model.ball.x = 100;
-    model.ball.y = 10;
+    model.ball.y = 15;
     model.ball.vx = 0; 
     model.ball.vy = -5; /*moving up*/
 
@@ -184,7 +184,7 @@ int main() {
     print_model_state(&model);
 
     /*Expected: vy flips from -5 to 5*/
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < 3; i++) {
         process_synch_events(&model);
         process_cond_events(&model);
         printf("Tick %d: ", i + 1);
@@ -194,7 +194,7 @@ int main() {
 
     printf("\n =========================== Bumper Collision ============================\n");
     /*Bumper[2] is at x = 300, y = 100, size 32x32*/
-    model.ball.x = 290; /* on the left side of bumper*/
+    model.ball.x = 280; /* on the left side of bumper*/
     model.ball.y = 116; /* middle of bumper height wise*/
     model.ball.vx = 5; /*moving right*/
     model.ball.vy = 0; 
@@ -203,7 +203,7 @@ int main() {
     print_model_state(&model);
     
     /*Expected: vx flips and +100 points*/
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < 3; i++) {
         process_synch_events(&model);
         process_cond_events(&model);
         printf("Tick %d: ", i + 1);
@@ -214,21 +214,21 @@ int main() {
     printf("\n ===================== Left Paddle Outer Collision ======================\n");
     /*Left paddle is at x = 280, y = 350, current_slant = 0*/
     model.ball.x = 290;
-    model.ball.y = 340; /* middle of bumper height wise*/
+    model.ball.y = 330; 
     model.ball.vx = 5; /*moving down right*/
     model.ball.vy = 5; 
 
     printf("Start: ");
     print_model_state(&model);
 
-    /*Expected: vx flips and vy*/
-    for (i = 0; i < 2; i++) {
+    /*Expected: vx flips and vy flips*/
+    for (i = 0; i < 3; i++) {
         process_synch_events(&model);
         process_cond_events(&model);
         printf("Tick %d: ", i + 1);
         print_model_state(&model);
     }
-    printf("Expected: vx flips and vy\n");
+    printf("Expected: vx flips and vy flips\n");
 
     printf("\n ===================== Drain and Game Over ======================\n");
     model.balls_remaining = 1;
