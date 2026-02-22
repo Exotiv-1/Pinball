@@ -84,10 +84,9 @@ if (col >= 0 && col < SCREEN_WIDTH && row >= 0 && row < SCREEN_HEIGHT){
  OUTPUT: None
 */
 void plot_horizontal_line(UINT32 *base, UINT16 row, UINT16 col, UINT16 length){
-	UINT16 end; /* last column to draw (after clipping) */
+    UINT16 end; /* last column to draw (after clipping) */
 	UINT16 x; /* current column being drawn */
-	UINT32 Uone = 1;
-
+	
 	if (row >= SCREEN_HEIGHT || col >= SCREEN_WIDTH) { /* Reject if starting point is outside screen */
         return;
     }
@@ -99,7 +98,7 @@ void plot_horizontal_line(UINT32 *base, UINT16 row, UINT16 col, UINT16 length){
 	}
 	
     for (x = col; x < end; x++) { /* Draw pixel-by-pixel across the row */
-        base[(row << 4) + (row << 2) + (x >> 5)] |= (Uone << (31 - (x & 31)));
+        *(base + (row << 4) + (row << 2) + (x >> 5)) |= (1 << (31 - (x & 31)));
 		/* 
            Each screen row has 20 UINT32 long words (640 / 32).
            (x >> 5) selects which 32-pixel long word contains x.
@@ -121,8 +120,7 @@ void plot_horizontal_line(UINT32 *base, UINT16 row, UINT16 col, UINT16 length){
 void plot_vertical_line(UINT32 *base, UINT16 row, UINT16 col, UINT16 length){
     UINT16 end; /* last row to draw (after clipping) */
 	UINT16 y; /* current row being drawn */
-	UINT32 Uone = 1;
-
+	
 	if (row >= SCREEN_HEIGHT || col >= SCREEN_WIDTH) { /* Reject if starting point is outside screen */
         return;
     }
@@ -134,7 +132,7 @@ void plot_vertical_line(UINT32 *base, UINT16 row, UINT16 col, UINT16 length){
 	}
 	
     for (y = row; y < end; y++) { /* Draw pixel-by-pixel down the column */
-        base[(y << 4) + (y << 2) + (col >> 5)] |= (Uone << (31 - (col & 31)));
+        *(base + (y << 4) + (y << 2) + (col >> 5)) |= (1 << (31 - (col & 31)));
 		/*
            y * 20 moves to correct screen row.
            (col >> 5) selects which 32-bit long word.
@@ -142,6 +140,7 @@ void plot_vertical_line(UINT32 *base, UINT16 row, UINT16 col, UINT16 length){
            Column stays constant for vertical line.
         */
     }
+
 }
 
 /*----- Function: plot_line -----
@@ -155,7 +154,6 @@ void plot_vertical_line(UINT32 *base, UINT16 row, UINT16 col, UINT16 length){
  OUTPUT: None
 */
 void plot_line(UINT32 *base, UINT16 start_row, UINT16 start_col, UINT16 end_row, UINT16 end_col){
-	UINT32 Uone = 1;
 	/* Current pixel position */
 	int x0;
 	int y0;
@@ -169,7 +167,7 @@ void plot_line(UINT32 *base, UINT16 start_row, UINT16 start_col, UINT16 end_row,
 	int sy; /*direction up and down*/
 	int err;
 	int e2;
-	
+	UINT32 ULone = 1; /*Unsigned Long One*/
 	
 	x0 = start_col;
 	x1 = end_col;
@@ -193,7 +191,7 @@ void plot_line(UINT32 *base, UINT16 start_row, UINT16 start_col, UINT16 end_row,
 		sx = -1;
 	}
 	
-	if (y0 < y1) {  /*Up Or Down*/
+	if (y0 < y1) { /*Up Or Down*/
 		sy = 1;
 	}
 	else {
@@ -209,7 +207,7 @@ void plot_line(UINT32 *base, UINT16 start_row, UINT16 start_col, UINT16 end_row,
 			return;
 		}
 
-		base[(y0 << 4) + (y0 << 2) + (x0 >> 5)] |= (Uone << (31 - (x0 & 31))); /* Set pixel using 32-bit screen memory */
+		*(base + (y0 << 4) + (y0 << 2) + (x0 >> 5)) |= (ULone << (31 - (x0 & 31))); /* Set pixel using 32-bit screen memory */
 		
 		if(x0 == x1 && y0 == y1) { /* If we've reached the end point, stop */
 			break;
@@ -257,7 +255,7 @@ void plot_character(UINT8 *base, UINT16 row, UINT16 col, char ch){
 		for (fcol = 0; fcol < 8; fcol++) { 
 			if (bits & (Uone << (7 - fcol))) { /* Check if the current bit is set (pixel should be drawn) */
 				screen_col = col + fcol; /* Compute actual screen column */
-				*(base + (screen_row << 6) + (screen_row << 4) + (screen_col >> 3)) |= Uone << (7 - (screen_col & 7)); /* Set the corresponding pixel on the screen */
+				*(base + (screen_row << 6) + (screen_row << 4) + (screen_col >> 3)) |= 1 << (7 - (screen_col & 7)); /* Set the corresponding pixel on the screen */
 			}
 		}
 	}
