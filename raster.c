@@ -56,6 +56,7 @@ void clear_region(UINT32 *base, UINT16 row, UINT16 col, UINT16 length, UINT16 wi
     
     int NUM_OF_COL;
     int BITS_PER_COL;
+    UINT32 LONG_ONE = 1; 
     
     NUM_OF_COL = 20;
     BITS_PER_COL = 32;
@@ -86,7 +87,7 @@ void clear_region(UINT32 *base, UINT16 row, UINT16 col, UINT16 length, UINT16 wi
                 mask = 0xFFFFFFFFUL;
             } else {
                 /* 1UL ensures the shift happens in a 32-bit register */
-                mask = ((1UL << bits_to_clear) - 1) << shift_position;
+                mask = ((LONG_ONE << bits_to_clear) - 1) << shift_position;
             }
 
             mask = ~mask; /*flip mask to clear*/
@@ -347,6 +348,7 @@ void plot_rectangle(UINT32 *base, UINT16 row, UINT16 col, UINT16 length, UINT16 
     UINT32 *curr;
     
     UINT32 mask;
+    UINT32 LONG_ONE = 1; 
 
     int shift_position;
     int i;
@@ -385,8 +387,7 @@ void plot_rectangle(UINT32 *base, UINT16 row, UINT16 col, UINT16 length, UINT16 
             if (bits_to_clear == 32) {/*added due to bug in c*/
                 mask = 0xFFFFFFFFUL;
             } else {
-                /* 1UL ensures the shift happens in a 32-bit register */
-             mask = ((1UL << bits_to_clear) - 1) << shift_position;
+             mask = ((LONG_ONE << bits_to_clear) - 1) << shift_position;
             }
             
             *curr = *curr | mask;
@@ -416,6 +417,7 @@ void plot_square(UINT32 *base, UINT16 row, UINT16 col, UINT16 side){
     UINT32 *curr;
     
     UINT32 mask;
+    UINT32 LONG_ONE = 1; 
 
     int shift_position;
     int i;
@@ -450,11 +452,11 @@ void plot_square(UINT32 *base, UINT16 row, UINT16 col, UINT16 side){
 
             shift_position = (BITS_PER_COL - bits_to_clear) - starting_bit;
 
-            if (bits_to_clear == 32) {/*added due to bug in c*/
+            if (bits_to_clear == 32) {
                 mask = 0xFFFFFFFFUL;
             } else {
-                /* 1UL ensures the shift happens in a 32-bit register */
-             mask = ((1UL << bits_to_clear) - 1) << shift_position;
+              
+             mask = ((LONG_ONE << bits_to_clear) - 1) << shift_position;
             }
 
             *curr = *curr | mask;
@@ -496,11 +498,12 @@ void plot_triangle(UINT32 *base32, UINT16 row, UINT16 col, UINT16 base, UINT16 h
     int remaining_width;
     int starting_bit;
     int bits_to_set;
-    int current_width;      /* DECLARE THIS */
-    int current_col;        /* DECLARE THIS */
+    int current_width;      
+    int current_col;        
     int NUM_OF_COL;
     int BITS_PER_COL;
     int bits_to_clear;
+    UINT32 LONG_ONE = 1; 
     
     NUM_OF_COL = 20;
     BITS_PER_COL = 32;
@@ -560,11 +563,11 @@ void plot_triangle(UINT32 *base32, UINT16 row, UINT16 col, UINT16 base, UINT16 h
             shift_position = (BITS_PER_COL - bits_to_clear) - starting_bit;
             
 
-            if (bits_to_clear == 32) {/*added due to bug in c*/
+            if (bits_to_clear == 32) {
                 mask = 0xFFFFFFFFUL;
             } else {
-                /* 1UL ensures the shift happens in a 32-bit register */
-             mask = ((1UL << bits_to_clear) - 1) << shift_position;
+               
+             mask = ((LONG_ONE << bits_to_clear) - 1) << shift_position;
             }
                  
             /*code from stack over flow*/
