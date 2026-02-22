@@ -5,46 +5,80 @@
 
 int main()
 {
-    UINT32 *base = Physbase();
+    run_all_tests();
+    return 0;
+}
+/* -------------------------------------------------------------------------- */
+/* MASTER TEST RUNNERS                                                        */
+/* -------------------------------------------------------------------------- */
+void plost_pixel_tests(){
 
-    /* 1. Test Pixels */
-    fill_screen(base, 0); /* Clear screen */
+    UINT32 *base32 = Physbase();
+    fill_screen(UINT32 *base,0);
     plot_pixel_test_corners();
-    Cnecin();
-    
-    fill_screen(base, 0);
+    Cnecin(); 
+    fill_screen(UINT32 *base,0);
     plot_pixel_test_cross();
-    Cnecin();
-
-    /* 2. Test Lines (NEW) */
+    Cnecin(); 
+}
+void plot_line_tests()
+{
     plot_horizontal_line_test();
     plot_vertical_line_test();
     plot_line_test_angles();
-
-    /* 3. Test Text (NEW) */
-    plot_character_test();
-    plot_string_test();
-
-    /* 4. Test Rectangle */
-    plot_rectangle_test_growing();
-    plot_rectangle_test_moving();
-    
-    /* 5. Test Square */
-    plot_square_test_concentric();
-    
-    /* 6. Test Triangle */
-    plot_triangle_test_directions(); /* Shows all 4 directions at once */
-    Cnecin();
-    
-    /* 7. Test Clear Region */
-    clr_region_test_every_col_row();
-    
-    return 0;
 }
 
+void plot_text_tests()
+{
+    plot_character_test();
+    plot_string_test();
+}
+
+void plot_rectangle_tests()
+{
+    plot_rectangle_test_growing();
+    plot_rectangle_test_moving();
+}
+
+void plot_square_tests()
+{
+    plot_square_test_concentric();
+}
+
+void plot_triangle_tests()
+{
+    plot_triangle_test_directions();
+    Cnecin(); /* Added pause since this specific test lacks one */
+    
+    plot_triangle_test_growing(0); /* Testing direction 0 */
+}
+
+void clr_region_tests()
+{
+    clr_region_test_all_rows();
+    
+    /* Passed arbitrary values for the specific rectangle test */
+    clr_region_test_rectangle(100, 100, 200, 200); 
+    
+    clr_region_test_every_width();
+    clr_region_test_every_col_row();
+}
+
+void run_all_tests()
+{
+    /* Note: "plost" kept as spelled in your original code */
+    plost_pixel_tests(); 
+    plot_line_tests();
+    plot_text_tests();
+    plot_rectangle_tests();
+    plot_square_tests();
+    plot_triangle_tests();
+    clr_region_tests();
+}
 /* -------------------------------------------------------------------------- */
 /* PIXEL TESTS                                 */
 /* -------------------------------------------------------------------------- */
+
 
 void plot_pixel_test_corners()
 {

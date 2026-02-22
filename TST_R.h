@@ -7,12 +7,23 @@
 #define BYTES_PER_SCREEN 8000
 
 /* FUNCTION PROTOTYPES */
+void plost_pixel_tests();
 
 /* System & Helper Functions */
 void disable_cursor();
 void fill_screen(UINT32 *base, UINT32 pattern);
 
 /* TEST FUNCTIONS */
+
+/* MASTER TEST RUNNERS                                                        */
+void run_all_tests();
+void plost_pixel_tests();
+void plot_line_tests();
+void plot_text_tests();
+void plot_rectangle_tests();
+void plot_square_tests();
+void plot_triangle_tests();
+void clr_region_tests();
 
 /* Clear Region Tests */
 void clr_region_test_every_col_row();
