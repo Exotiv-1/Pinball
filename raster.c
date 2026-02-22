@@ -1,4 +1,5 @@
 #include "raster.h"
+#include "font.h"
 #define SCREEN_WIDTH 640
 #define SCREEN_HEIGHT 400
 
