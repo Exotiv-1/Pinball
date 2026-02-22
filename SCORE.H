@@ -13,13 +13,14 @@ Defines the Score structure and declares the functions for changing game score
 #include "TYPES.H"
 
 typedef struct {
-    UINT16 x;   /* current x postion */
-    UINT16 y;   /* current y postion */
+    int x;   /* current x postion */
+    int y;   /* current y postion */
     UINT32 value; 
 } Score;
 
 
 void score_add(Score *score, UINT16 points);
 void score_reset(Score *score);
+void update_score_display(Score *score);
 
 #endif

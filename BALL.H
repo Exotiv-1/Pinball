@@ -12,12 +12,12 @@ ball's movement and gravity
 
 #include "TYPES.H"
 
-#define BALL_WIDTH  8
-#define BALL_HEIGHT 8
+#define BALL_WIDTH  16
+#define BALL_HEIGHT 16
 
 typedef struct {
-    UINT16 x; /* current x postion */
-    UINT16 y; /* current y postion */
+    int x; /* current x postion */
+    int y; /* current y postion */
     int vx; /* horizontal velocity (pixels per update)*/
     int vy; /* vertical velocity (pixels per update)*/
 } Ball;

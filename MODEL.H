@@ -17,13 +17,13 @@ Defines the Model structure
 #include "SCORE.H"
 
 #define NUM_BUMPERS 3
-#define NUM_WALLS   3
+#define NUM_WALLS   5
 
 typedef struct {
     Ball ball;
     Paddle paddles[2];  /* 0 is left paddle, 1 is right paddle */
     Bumper bumpers[NUM_BUMPERS]; /* 0 = 25 point bumper, 1 = 50 point bumper, 2 = 100 point bumper*/
-    Wall walls[NUM_WALLS];
+    Wall walls[NUM_WALLS]; /*0 = top wall, 1 = left wall, 2 = right wall, 3 = launch lane left wall, 4 = launch lane right wall*/
     Score score;
     int balls_remaining;
     int game_over;  /* 1 if game over, 0 otherwise*/
