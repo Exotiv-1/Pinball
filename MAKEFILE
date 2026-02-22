@@ -9,7 +9,7 @@ t_rast: t_rast.o raster.o font.o
 	cc68x -g t_rast.o raster.o font.o -o t_rast.tos
 
 t_model.o: t_model.c events.h model.h
-	cc68x -g -c T_model.c
+	cc68x -g -c t_model.c
 
 model.o: model.c model.h
 	cc68x -g -c model.c
