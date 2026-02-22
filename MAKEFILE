@@ -5,6 +5,9 @@ t_model: t_model.o model.o asynch.o synch.o cond.o score.o ball.o paddle.o bumpe
 t_render: t_render.o render.o raster.o model.o bitmaps.o score.o
 	cc68x -g t_render.o render.o raster.o model.o bitmaps.o score.o -o t_render.tos
 
+t_rast: t_raster.o raster.o font.o
+	cc68x -g t_rast.o raster.o font.o -o t_rast.tos
+
 t_model.o: t_model.c events.h model.h
 	cc68x -g -c T_model.c
 
@@ -38,8 +41,16 @@ t_render.o: t_render.c render.h model.h raster.h
 render.o: render.c render.h raster.h bitmaps.h model.h
 	cc68x -g -c render.c
 
-raster.o: raster.c raster.h
+t_rast.o: t_rast.c raster.h types.h
+	cc68x -g -c t_rast.c
+
+raster.o: raster.c raster.h font.h types.h
 	cc68x -g -c raster.c
 
 bitmaps.o: bitmaps.c bitmaps.h
 	cc68x -g -c bitmaps.c
+
+font.o: font.c font.h types.h
+	cc68x -g -c font.c
+
+
