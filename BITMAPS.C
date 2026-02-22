@@ -8,15 +8,23 @@ Implements all the bitmaps for all the objects.
 #include "BITMAPS.H"
 
 
-const UINT8 BALL_BITMAP[8] = {
-    0x00,
-    0x00,
-    0x3C,
-    0x3C,
-    0x3C,
-    0x3C,
-    0x00,
-    0x00
+const UINT16 BALL16_BITMAP[16] = {
+    0x0000,
+    0x03C0,
+    0x0FF0,
+    0x1FF8,
+    0x3FFC,
+    0x3FFC,
+    0x7FFE,
+    0x7FFE,
+    0x7FFE,
+    0x7FFE,
+    0x3FFC,
+    0x3FFC,
+    0x1FF8,
+    0x0FF0,
+    0x03C0,
+    0x0000
 };
 
 const UINT32 WB25_BITMAP[32] = { /* white bumper with 25*/
