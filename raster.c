@@ -69,7 +69,7 @@ void clear_region(UINT32 *base, UINT16 row, UINT16 col, UINT16 length, UINT16 wi
                 mask = 0xFFFFFFFFUL;
             } else {
                 /* 1UL ensures the shift happens in a 32-bit register */
-                mask = ((LONG_ONE << bits_to_clear) - 1) << shift_position;
+                mask = ((LONG_ONE << bits_to_clear) - 1) << shift_position; /*solution for bitmasks from this link https://tinyurl.com/5be5b63z*/
             }
 
             mask = ~mask; /*flip mask to clear*/
@@ -495,7 +495,7 @@ void plot_rectangle(UINT32 *base, UINT16 row, UINT16 col, UINT16 length, UINT16 
             if (bits_to_clear == 32) {/*added due to bug in c*/
                 mask = 0xFFFFFFFFUL;
             } else {
-             mask = ((LONG_ONE << bits_to_clear) - 1) << shift_position;
+             mask = ((LONG_ONE << bits_to_clear) - 1) << shift_position; /*solution for bitmasks from this link https://tinyurl.com/5be5b63z*/
             }
             
             *curr = *curr | mask;
@@ -542,10 +542,10 @@ void plot_square(UINT32 *base, UINT16 row, UINT16 col, UINT16 side){
     /* Calculate starting address */
     start = base + (row * NUM_OF_COL) + (col >> 5);/*(col>>5) = col/32*/
 
-    for(i = 0; i < length; i++) {
+    for(i = 0; i < side; i++) {
         starting_bit = (col & 31);/*col&31 = col%32*/
         curr = start + (i * NUM_OF_COL);
-        remaining_width = width;
+        remaining_width = side;
         
         while(remaining_width > 0) {
             /* DETERMINE BITS TO CLEAR */
@@ -564,7 +564,7 @@ void plot_square(UINT32 *base, UINT16 row, UINT16 col, UINT16 side){
                 mask = 0xFFFFFFFFUL;
             } else {
               
-             mask = ((LONG_ONE << bits_to_clear) - 1) << shift_position;
+             mask = ((LONG_ONE << bits_to_clear) - 1) << shift_position; /*solution for bitmasks from this link https://tinyurl.com/5be5b63z*/
             }
 
             *curr = *curr | mask;
@@ -675,7 +675,7 @@ void plot_triangle(UINT32 *base32, UINT16 row, UINT16 col, UINT16 base, UINT16 h
                 mask = 0xFFFFFFFFUL;
             } else {
                
-             mask = ((LONG_ONE << bits_to_clear) - 1) << shift_position;
+             mask = ((LONG_ONE << bits_to_clear) - 1) << shift_position; /*solution for bitmasks from this link https://tinyurl.com/5be5b63z*/
             }
                  
             /*code from stack over flow*/
@@ -692,4 +692,5 @@ void plot_triangle(UINT32 *base32, UINT16 row, UINT16 col, UINT16 base, UINT16 h
 
 
 }
+
 
