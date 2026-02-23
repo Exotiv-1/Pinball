@@ -7,12 +7,12 @@
 void test_plot_bitmap_8(UINT32 *base32);
 void test_plot_bitmap_16(UINT32 *base32);
 void test_plot_bitmap_32(UINT32 *base32);
-void test_plot_lines(UINT32 *base32);
+void test_plot_lines();
 void test_plot_shapes(UINT32 *base32);
 void test_plot_text(UINT32 *base32);
-void test_plot_rectangle(UINT32 *base32);
-void test_plot_square(UINT32 *base32);
-void test_plot_triangle(UINT32 *base3);
+void test_plot_rectangle();
+void test_plot_square();
+void test_plot_triangle();
 
 const UINT8 BALL_BITMAP[8] = {
     0x00,
@@ -143,12 +143,40 @@ void test_plot_bitmap_8(UINT32 *base32) {
 
 }
 
-void test_plot_lines(UINT32 *base32) {
-    plot_horizontal_line(base32, 50, 100, 300);
-    plot_vertical_line(base32, 100, 50, 200);
+void test_plot_lines() {
+    int i;
+    int j;
+    UINT32 *base32 = (UINT32 *)Physbase();
+    UINT8 *base8 = (UINT8 *)Physbase();
 
-    plot_line(base32, 100, 100, 300, 400);
-    plot_line(base32, 300, 100, 300, 400);
+    clear_screen(base32);
+    plot_string(base8, 100, 50, "to begin horizontal line test, press enter");
+    Cnecin();
+    clear_screen(base32);
+
+    plot_horizontal_line(base32, 50, 100, 300);
+    Cnecin();
+    clear_screen(base32);
+
+
+    plot_string(base8, 100, 50, "to begin vertical line test, press enter");
+    Cnecin();
+    clear_screen(base32);
+
+    plot_vertical_line(base32, 100, 50, 200);
+    Cnecin();
+    clear_screen(base32);
+
+    plot_string(base8, 100, 50, "to begin plot line test, press enter");
+    Cnecin();
+    
+    for(i=0; i<650; i+=200){
+        for(j=0; j<400; j+=100){
+        clear_screen(base32);
+        plot_line(base32, 200,320 ,j,i);
+        Cnecin();
+    }
+}
 
 }
 
@@ -157,8 +185,10 @@ void test_plot_shapes(UINT32 *base32) {
 
     plot_square(base32, 50, 300, 100);
 
-    plot_triangle(base32, 200, 100, 100, 100, 0);
-    plot_triangle(base32, 200, 400, 100, 100, 1);
+    plot_triangle(base32, 200, 100, 50, 50, 0);
+    plot_triangle(base32, 200, 250, 50, 50, 1);
+    plot_triangle(base32, 200, 350, 50, 50, 2);
+    plot_triangle(base32, 200, 500, 50, 50, 3);
     
 }
 
@@ -179,25 +209,99 @@ void test_plot_text(UINT32 *base32) {
 void test_clear_region(UINT32 *base32) {
 
     plot_rectangle(base32, 100, 100, 200, 300);
-
+    Cnecin();
     clear_region(base32, 150, 150, 100, 200);
 }
 
 
-void test_plot_rectangle(UINT32 *base32){
+void test_plot_rectangle(){
     int i;
-    for(i=0, i<640; i=+20 )
+    UINT32 *base32 = (UINT32 *)Physbase();
+    UINT8 *base8 = (UINT8 *)Physbase();
+    clear_screen(base32);
+    plot_string(base8, 100, 50, "to begin rectangle col test, press enter");
+    Cnecin();
+
+    for(i=0; i<640; i+=50){
+        clear_screen(base32);
+        plot_rectangle(base32, 200, i, 50, 100);
+        Cnecin();
+    }
+    
+    clear_screen(base32);
+    plot_string(base8, 100, 50, "to begin rectangle row test, press enter");
+    Cnecin();
+    clear_screen(base32);
+
+    for(i=0; i<400; i+=50){
+        clear_screen(base32);
+        plot_rectangle(base32,i,320 , 100, 50);
+        Cnecin();
+    }
+
+}
+
+void test_plot_square(){
+    int i;
+    UINT32 *base32 = (UINT32 *)Physbase();
+    UINT8 *base8 = (UINT8 *)Physbase();
+
+    clear_screen(base32);
+    plot_string(base8, 100, 50, "to begin square size test, press enter");
+    Cnecin();
+    clear_screen(base32);
+
+    for(i=0; i<400; i+=50){
+        int row = 200 - (i / 2);
+        int col = 320 - (i / 2);
+
+        clear_screen(base32);
+        plot_square(base32, row, col, i);
+        Cnecin();
+    }
+}
+
+void test_plot_triangle(){
+        int i;
+    UINT32 *base32 = (UINT32 *)Physbase();
+    UINT8 *base8 = (UINT8 *)Physbase();
+
+    clear_screen(base32);
+    plot_string(base8, 100, 50, "to begin triangle size test, press enter");
+    Cnecin();
+    clear_screen(base32);
+
+    for(i=0; i<4; i++){
+        clear_screen(base32);
+        plot_triangle(base32, 200, 320, 100, 100, i);
+        Cnecin();
+    }
+    
+    
+    for(i=100; i<700; i+=100){
+        clear_screen(base32);
+        plot_triangle(base32, 200, i, 100, 100, 2);
+        Cnecin();
+    }
+
 
 }
 
 
-
-
-
-
 int main() {
-    UINT32 *base32 = (UINT32 *)Physbase();
 
+    UINT32 *base32 = (UINT32 *)Physbase();
+    UINT8 *base8 = (UINT8 *)Physbase();
+    
+
+    /* text tests*/
+    clear_screen(base32);
+    test_plot_text(base32);
+    Cnecin();
+
+    clear_screen(base32);
+    plot_string(base8, 100, 50, "to begin Bitmap tests, press enter");
+    Cnecin();
     /*Bitmap tests*/
     clear_screen(base32);
     test_plot_bitmap_8(base32);
@@ -205,33 +309,44 @@ int main() {
     test_plot_bitmap_32(base32);
     Cnecin();
 
-    /*lines test*/
     clear_screen(base32);
-    test_plot_lines(base32);
+    plot_string(base8, 100, 50, "to begin lines test, press enter");
     Cnecin();
-
+    
     /*shapes tests*/
     clear_screen(base32);
     test_plot_shapes(base32);
     Cnecin();
 
-    /* text tests*/
-    clear_screen(base32);
-    test_plot_text(base32);
+    test_plot_square();
+    test_plot_rectangle();
+    test_plot_triangle();
     Cnecin();
 
-    /* text tests*/
+
+    clear_screen(base32);
+    plot_string(base8, 100, 50, "to begin text test, press enter");
+    Cnecin();
+
+    /*lines test*/
+    clear_screen(base32);
+    test_plot_lines();
+    Cnecin();
+
+    clear_screen(base32);
+    plot_string(base8, 100, 50, "to begin shapes tests press enter");
+    Cnecin();
+
+    clear_screen(base32);
+    plot_string(base8, 100, 50, "to begin clear region test, press enter");
+    Cnecin();
+    /* clear region tests*/
     clear_screen(base32);
     test_clear_region(base32);
     Cnecin();
 
-    clear_screen(base32);
-
-
-
+    clear_screen(base32); 
 
     return 0;
 }
-
-
 

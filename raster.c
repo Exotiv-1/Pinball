@@ -48,10 +48,10 @@ void clear_region(UINT32 *base, UINT16 row, UINT16 col, UINT16 length, UINT16 wi
     }
     
 	
-	if (width > SCREEN_WIDTH + col) { /* prevent wrap around to left of screen */
+	if (width > SCREEN_WIDTH - col) { /* prevent wrap around to left of screen */
         width = SCREEN_WIDTH - col; 
     }
-    if (length > SCREEN_HEIGHT + row){  /* prevent wrap around to left of screen */
+    if (length > SCREEN_HEIGHT - row){  /* prevent wrap around to left of screen */
         length = SCREEN_HEIGHT - row; 
     }
     /* Calculate starting address */
@@ -485,12 +485,15 @@ void plot_rectangle(UINT32 *base, UINT16 row, UINT16 col, UINT16 length, UINT16 
     if (row >= SCREEN_HEIGHT || col >= SCREEN_WIDTH) { /* Reject if starting point is outside screen */
         return;
     }
+    if (row < 0 || col < 0) { /* Reject if starting point is outside screen */
+        return;
+    }
     
 	
-	if (width > SCREEN_WIDTH + col) { /* prevent wrap around to left of screen */
+	if (width > SCREEN_WIDTH - col) { /* prevent wrap around to left of screen */
         width = SCREEN_WIDTH - col; 
     }
-    if (length > SCREEN_HEIGHT + row){  /* prevent wrap around to left of screen */
+    if (length > SCREEN_HEIGHT - row){  /* prevent wrap around to bottom of screen */
         length = SCREEN_HEIGHT - row; 
     }
     /* Calculate starting address */
@@ -583,9 +586,15 @@ void plot_triangle(UINT32 *base32, UINT16 row, UINT16 col, UINT16 base, UINT16 h
     
     NUM_OF_COL = 20;
     BITS_PER_COL = 32;
+        
+    if (row >= SCREEN_HEIGHT || col >= SCREEN_WIDTH) { /* Reject if starting point is outside screen */
+        return;
+    }
+    if (row < 0 || col < 0) { /* Reject if starting point is outside screen */
+        return;
+    }
     
-    start = base32 + (row * NUM_OF_COL) + (current_col >> 5);/*(col>>5) = col/32*/
-
+	
 
     /* Draw triangle row by row */
     for(i = 0; i < height; i++) 
@@ -606,7 +615,7 @@ void plot_triangle(UINT32 *base32, UINT16 row, UINT16 col, UINT16 base, UINT16 h
             current_width = ((height - i) * base) / height;
             current_col = col;
         }
-        else if(direction == 3) /* Bottom-right: shrinks going down (FIX: was 4) */
+        else if(direction == 3) /* Bottom-right: shrinks going down */
         {
             current_width = ((height - i) * base) / height;
             current_col = col - current_width + 1;
@@ -616,16 +625,24 @@ void plot_triangle(UINT32 *base32, UINT16 row, UINT16 col, UINT16 base, UINT16 h
             return; /* Invalid direction */
         }
         
-
+        /* Clip to screen bounds */
+        if (current_col < 0) {
+            current_width = current_width + current_col; /* Reduce width by amount off left edge */
+            current_col = 0;
+        }
         
-        /* Draw this row */
+        if (current_col + current_width > SCREEN_WIDTH) {
+            current_width = SCREEN_WIDTH - current_col; /* Clip to right edge */
+        }
         
-        start = base32 + (row * NUM_OF_COL) + (current_col >> 5);/*(col>>5) = col/32*/
-        starting_bit = (current_col & 31);/*col&31 = col%32*/
-        curr = start + (i * NUM_OF_COL);
-        remaining_width = current_width;
-        
-        while(remaining_width > 0) {
+        /* Draw this row only if on screen */
+        if (current_col < SCREEN_WIDTH && current_width > 0) {
+            start = base32 + (row * NUM_OF_COL) + (current_col >> 5);/*(col>>5) = col/32*/
+            starting_bit = (current_col & 31);/*col&31 = col%32*/
+            curr = start + (i * NUM_OF_COL);
+            remaining_width = current_width;
+            
+            while(remaining_width > 0) {
             /* DETERMINE BITS TO CLEAR */
             /*if the clear region fits wintin one col*/
             if((BITS_PER_COL - starting_bit) >= remaining_width) {
@@ -655,6 +672,7 @@ void plot_triangle(UINT32 *base32, UINT16 row, UINT16 col, UINT16 base, UINT16 h
             /* DETERMINE HOW TO END LOOP */
             starting_bit = 0;
             curr++;
+        }
         }
     }
 
