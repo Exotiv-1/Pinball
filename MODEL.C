@@ -69,13 +69,13 @@ void init_model(Model *model) {
     model->walls[5].x = 160;
     model->walls[5].y = 350;
     model->walls[5].width = 111;
-    model->walls[5].height = 10;
+    model->walls[5].height = 100;
 
     /*horizontal wall to the right of the right*/
     model->walls[6].x = 359;
     model->walls[6].y = 350;
-    model->walls[6].width = 90;
-    model->walls[6].height = 10;
+    model->walls[6].width = 91;
+    model->walls[6].height = 100;
 
     /* bumper with 25 points */
     model->bumpers[0].x = 220;
