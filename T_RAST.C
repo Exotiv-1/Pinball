@@ -1,5 +1,5 @@
 #include <osbind.h>
-
+#include <stdio.h>
 #include "TYPES.H"
 #include "raster.h"
 #include "BITMAPS.H"
@@ -7,6 +7,10 @@
 void test_plot_bitmap_8(UINT32 *base32);
 void test_plot_bitmap_16(UINT32 *base32);
 void test_plot_bitmap_32(UINT32 *base32);
+void test_plot_lines(UINT32 *base32);
+void test_plot_shapes(UINT32 *base32);
+void test_plot_text(UINT32 *base32);
+void test_clear_region(UINT32 *base32);
 
 const UINT8 BALL_BITMAP[8] = {
     0x00,
@@ -120,8 +124,6 @@ void test_plot_bitmap_16(UINT32 *base32) {
 void test_plot_bitmap_8(UINT32 *base32) {
     UINT8 *base8 = (UINT8 *)base32;
     
-    clear_screen(base32);
-
     /*Perfectly aligned, shift = 0*/
     plot_bitmap_8(base8, 100, 320, BALL_BITMAP, 8);
 
@@ -139,13 +141,80 @@ void test_plot_bitmap_8(UINT32 *base32) {
 
 }
 
+void test_plot_lines(UINT32 *base32) {
+    plot_horizontal_line(base32, 50, 100, 300);
+    plot_vertical_line(base32, 100, 50, 200);
+
+    plot_line(base32, 100, 100, 300, 400);
+    plot_line(base32, 300, 100, 300, 400);
+
+}
+
+void test_plot_shapes(UINT32 *base32) {
+    plot_rectangle(base32, 50, 50, 100, 150);
+
+    plot_square(base32, 50, 300, 100);
+
+    plot_triangle(base32, 200, 100, 100, 100, 0);
+    plot_triangle(base32, 200, 400, 100, 100, 1);
+    
+}
+
+void test_plot_text(UINT32 *base32) {
+    UINT8 *base8 = (UINT8 *)base32;
+    plot_character(base8, 50, 50, 'P');
+    plot_character(base8, 50, 60, 'I');
+    plot_character(base8, 50, 70, 'N');
+    plot_character(base8, 50, 80, 'B');
+    plot_character(base8, 50, 90, 'A');
+    plot_character(base8, 50, 100, 'L');
+    plot_character(base8, 50, 110, 'L');
+
+    plot_string(base8, 100, 50, "Hello, world!");
+    plot_string(base8, 150, 50, "581987187108-1-118-5117171");
+}
+
+void test_clear_region(UINT32 *base32) {
+
+    plot_rectangle(base32, 100, 100, 200, 300);
+
+    clear_region(base32, 150, 150, 100, 200);
+}
+
 
 int main() {
     UINT32 *base32 = (UINT32 *)Physbase();
 
+    /*Bitmap tests*/
+    clear_screen(base32);
     test_plot_bitmap_8(base32);
     test_plot_bitmap_16(base32);
     test_plot_bitmap_32(base32);
+    Cnecin();
+
+    /*lines test*/
+    clear_screen(base32);
+    test_plot_lines(base32);
+    Cnecin();
+
+    /*shapes tests*/
+    clear_screen(base32);
+    test_plot_shapes(base32);
+    Cnecin();
+
+    /* text tests*/
+    clear_screen(base32);
+    test_plot_text(base32);
+    Cnecin();
+
+    /* text tests*/
+    clear_screen(base32);
+    test_clear_region(base32);
+    Cnecin();
+
+    clear_screen(base32);
+
+
 
 
     return 0;
