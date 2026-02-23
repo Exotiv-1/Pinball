@@ -27,7 +27,7 @@ void clear_screen(UINT32 *base);
  OUTPUT: None
 
 */
-void clear_region(UINT32 *base, UINT16 row, UINT16 col, UINT16 length, UINT16 width);
+void clear_region(UINT32 *base, int row, int col, UINT16 length, UINT16 width);
 
 
 /*----- Function: plot_pixel -----
@@ -40,7 +40,7 @@ void clear_region(UINT32 *base, UINT16 row, UINT16 col, UINT16 length, UINT16 wi
  OUTPUT: None
 
 */
-void plot_pixel(UINT8 *base, UINT16 row, UINT16 col);
+void plot_pixel(UINT8 *base, int row, int col);
 
 
 /*----- Function: plot_horizontal_line -----
@@ -53,7 +53,7 @@ void plot_pixel(UINT8 *base, UINT16 row, UINT16 col);
 
  OUTPUT: None
 */
-void plot_horizontal_line(UINT32 *base, UINT16 row, UINT16 col, UINT16 length);
+void plot_horizontal_line(UINT32 *base, int row, int col, UINT16 length);
 
 
 /*----- Function: plot_vertical_line -----
@@ -66,7 +66,7 @@ void plot_horizontal_line(UINT32 *base, UINT16 row, UINT16 col, UINT16 length);
 
  OUTPUT: None
 */
-void plot_vertical_line(UINT32 *base, UINT16 row, UINT16 col, UINT16 length);
+void plot_vertical_line(UINT32 *base, int row, int col, UINT16 length);
 
 
 /*----- Function: plot_line -----
@@ -79,7 +79,7 @@ void plot_vertical_line(UINT32 *base, UINT16 row, UINT16 col, UINT16 length);
 
  OUTPUT: None
 */
-void plot_line(UINT32 *base, UINT16 start_row, UINT16 start_col, UINT16 end_row, UINT16 end_col);
+void plot_line(UINT32 *base, int start_row, int start_col, int end_row, int end_col);
 
 
 /*----- Function: plot_rectangle -----
@@ -93,7 +93,7 @@ void plot_line(UINT32 *base, UINT16 start_row, UINT16 start_col, UINT16 end_row,
 
  OUTPUT: None
 */
-void plot_rectangle(UINT32 *base, UINT16 row, UINT16 col, UINT16 length, UINT16 width);
+void plot_rectangle(UINT32 *base, int row, int col, UINT16 length, UINT16 width);
 
 
 /*----- Function: plot_square -----
@@ -106,7 +106,7 @@ void plot_rectangle(UINT32 *base, UINT16 row, UINT16 col, UINT16 length, UINT16 
 
  OUTPUT: None
 */
-void plot_square(UINT32 *base, UINT16 row, UINT16 col, UINT16 side);
+void plot_square(UINT32 *base, int row, int col, UINT16 side);
 
 
 /*----- Function: plot_triangle -----
@@ -125,7 +125,7 @@ void plot_square(UINT32 *base, UINT16 row, UINT16 col, UINT16 side);
 
  OUTPUT: None
 */
-void plot_triangle(UINT32 *base32, UINT16 row, UINT16 col, UINT16 base, UINT16 height, UINT8 direction);
+void plot_triangle(UINT32 *base32, int row, int col, UINT16 base, UINT16 height, UINT8 direction);
 
 
 /*----- Function: plot_bitmap_8 -----
@@ -134,11 +134,12 @@ void plot_triangle(UINT32 *base32, UINT16 row, UINT16 col, UINT16 base, UINT16 h
 
  INPUT: Address(UINT16*): to the start of the screen
         Position(row,col): the coordinates of the top left pixel of the bitmap
+        Bitmap(const UINT8*): the starting address of the bitmap to be plotted
         Height: the lenth (number of rows) of the height in pixels of the bitmap
 
  OUTPUT: None
 */
-void plot_bitmap_8(UINT8 *base, UINT16 row, UINT16 col, const UINT8 *bitmap, UINT16 height);
+void plot_bitmap_8(UINT8 *base, int row, int col, const UINT8 *bitmap, UINT16 height);
 
 
 /*----- Function: plot_bitmap_16 -----
@@ -147,11 +148,12 @@ void plot_bitmap_8(UINT8 *base, UINT16 row, UINT16 col, const UINT8 *bitmap, UIN
 
  INPUT: Address(UINT16*): to the start of the screen
         Position(row,col): the coordinates of the top left pixel of the bitmap
+        Bitmap(const UINT16*): the starting address of the bitmap to be plotted
         Height: the lenth (number of rows) of the height in pixels of the bitmap
 
  OUTPUT: None
 */
-void plot_bitmap_16(UINT16 *base, UINT16 row, UINT16 col, const UINT16 *bitmap, UINT16 height);
+void plot_bitmap_16(UINT16 *base, int row, int col, const UINT16 *bitmap, UINT16 height);
 
 
 /*----- Function: plot_bitmap_32 -----
@@ -160,11 +162,12 @@ void plot_bitmap_16(UINT16 *base, UINT16 row, UINT16 col, const UINT16 *bitmap, 
 
  INPUT: Address(UINT32*): to the start of the screen
         Position(row,col): the coordinates of the top left pixel of the bitmap
+        Bitmap(const UINT32*): the starting address of the bitmap to be plotted
         Height: the lenth (number of rows) of the height in pixels of the bitmap
 
  OUTPUT: None
 */
-void plot_bitmap_32(UINT32 *base, UINT16 row, UINT16 col, const UINT32 *bitmap, UINT16 height);
+void plot_bitmap_32(UINT32 *base, int row, int col, const UINT32 *bitmap, UINT16 height);
 
 
 /*----- Function: plot_character -----
@@ -177,7 +180,7 @@ void plot_bitmap_32(UINT32 *base, UINT16 row, UINT16 col, const UINT32 *bitmap, 
 
  OUTPUT: None
 */
-void plot_character(UINT8 *base, UINT16 row, UINT16 col, char ch);
+void plot_character(UINT8 *base, int row, int col, char ch);
 
 
 /*----- Function: plot_string -----
@@ -190,6 +193,6 @@ void plot_character(UINT8 *base, UINT16 row, UINT16 col, char ch);
 
  OUTPUT: None
 */
-void plot_string(UINT8 *base, UINT16 row, UINT16 col, char *ch);
+void plot_string(UINT8 *base, int row, int col, char *ch);
 
 #endif
