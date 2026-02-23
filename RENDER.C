@@ -9,6 +9,7 @@ Implements the functions for every object to appear on the screen
 #include "RENDER.H"
 #include "raster.h"
 #include "BITMAPS.H"
+#include <stdio.h>
 
 
 
@@ -18,30 +19,38 @@ void render_ball(const Ball *ball, UINT16 *base16) {
 
 void render_left_paddle(const Paddle *paddle, UINT32 *base32) {
     const UINT32 *bitmap;
+    int render_y = paddle->y; /*shifts the bitmap up based on the slant so it is aligned with wall*/
 
     if (paddle->current_slant == 0) {
         bitmap = LPD_BITMAP;
+        render_y -= 8;
     } else if (paddle->current_slant == 1) {
         bitmap = LPF_BITMAP;
+        render_y -= 11;
     } else {
         bitmap = LPU_BITMAP;
+        render_y -= 18;
     }
 
-    plot_bitmap_32(base32, paddle->y, paddle->x, bitmap, 32);
+    plot_bitmap_32(base32, render_y, paddle->x, bitmap, 32);
 }
 
 void render_right_paddle(const Paddle *paddle, UINT32 *base32) {
     const UINT32 *bitmap;
+    int render_y = paddle->y; /*shifts the bitmap up based on the slant so it is aligned with wall*/
 
     if (paddle->current_slant == 0) {
         bitmap = RPD_BITMAP;
+        render_y -= 8;
     } else if (paddle->current_slant == 1) {
         bitmap = RPF_BITMAP;
+        render_y -= 11;
     } else {
         bitmap = RPU_BITMAP;
+        render_y -= 18;
     }
 
-    plot_bitmap_32(base32, paddle->y, paddle->x, bitmap, 32);
+    plot_bitmap_32(base32, render_y, paddle->x, bitmap, 32);
 }
 
 void render_bumper(const Bumper *bumper, UINT32 *base32, int is_lit) {
@@ -75,13 +84,21 @@ void render_wall(const Wall *wall, UINT32 *base32) {
 }
 
 void render_score(UINT32 current_score, UINT8 *base8) {
-    /*TODO: implement using print_string from the raster*/
+    char score_text[10];
+
+    sprintf(score_text, "%06lu", current_score); /*converts integer score to 6 digit string*/
+
+    plot_string(base8, 10, 10, "SCORE:");
+
+    plot_string(base8, 10, 66, score_text);
+    
 }
 
 
 void render_model(const Model *model, UINT32 *base32) {
     int i;
     UINT16 *base16 = (UINT16 *)base32;
+    UINT8 *base8 = (UINT8 *)base32;
 
     clear_screen(base32);
 
@@ -100,6 +117,6 @@ void render_model(const Model *model, UINT32 *base32) {
         render_ball(&model->ball, base16);
     }
 
-    /*render_score(model->score.value, base16);*/
+    render_score(model->score.value, base8);
 
 }

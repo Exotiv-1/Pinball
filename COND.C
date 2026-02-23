@@ -26,46 +26,70 @@ void process_cond_events(Model *model) {
     int dist_x, dist_y, pos_dist_x, pos_dist_y, overlap_x, overlap_y;
 
     /* Wall Collisions */
-    /* top wall collision */
-    if (check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->walls[0].x, model->walls[0].y,
-                        model->walls[0].width, model->walls[0].height)) {
+    /* left wall and top wall corner collision (wall 1 and 0)*/
+    if (check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->walls[1].x, model->walls[1].y, model->walls[1].width, model->walls[1].height) && 
+        check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->walls[0].x, model->walls[0].y, model->walls[0].width, model->walls[0].height)) {
                             
-                            model->ball.vy = -model->ball.vy;
-                            model->ball.y = model->walls[0].y + model->walls[0].height + 1; /* places ball opposite direction from wall so no longer overlapping */
-                        }
+            model->ball.vx = -model->ball.vx;
+            model->ball.vy = -model->ball.vy;
+            model->ball.x = model->walls[1].x + model->walls[1].width + 1; /* places ball opposite direction from wall so no longer overlapping */
+            model->ball.y = model->walls[0].y + model->walls[0].height + 1;
 
-    /* left wall collision */
-    if (check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->walls[1].x, model->walls[1].y,
-                        model->walls[1].width, model->walls[1].height)) {
-                            
-                            model->ball.vx = -model->ball.vx;
-                            model->ball.x = model->walls[1].x + model->walls[1].width + 1; /* places ball opposite direction from wall so no longer overlapping */
-                        }
+    /*Bottom left corner collision (wall 1 and 5)*/
+    } else if (check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->walls[1].x, model->walls[1].y, model->walls[1].width, model->walls[1].height) &&
+            check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->walls[5].x, model->walls[5].y, model->walls[5].width, model->walls[5].height)) {
 
-    /* right wall collision */
-    if (check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->walls[2].x, model->walls[2].y,
-                        model->walls[2].width, model->walls[2].height)) {
-                            
-                            model->ball.vx = -model->ball.vx;
-                            model->ball.x = model->walls[2].x - BALL_WIDTH - 1; /* places ball opposite direction from wall so no longer overlapping */
-                        }
+            model->ball.vx = -model->ball.vx;
+            model->ball.vy = -model->ball.vy;
+            model->ball.x = model->walls[1].x + model->walls[1].width + 1; /* places ball opposite direction from wall so no longer overlapping */
+            model->ball.y = model->walls[5].y - BALL_HEIGHT - 1;
 
-    /* launch lane left wall collision */
-    if (check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->walls[3].x, model->walls[3].y,
-                        model->walls[3].width, model->walls[3].height)) {
-                            
-                            model->ball.vx = -model->ball.vx;
-                            model->ball.x = model->walls[3].x + model->walls[3].width + 1; /* places ball opposite direction from wall so no longer overlapping */
-                        }
+    /*Bottom right corner collision (wall 2 and 6)*/
+    } else if (check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->walls[2].x, model->walls[2].y, model->walls[2].width, model->walls[2].height) &&
+            check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->walls[6].x, model->walls[6].y, model->walls[6].width, model->walls[6].height)) {
+                
+            model->ball.vx = -model->ball.vx;
+            model->ball.vy = -model->ball.vy; 
+            model->ball.x = model->walls[2].x - BALL_WIDTH - 1; /* places ball opposite direction from wall so no longer overlapping */
+            model->ball.y = model->walls[6].y - BALL_HEIGHT - 1;
 
-    /* launch lane right wall collision */
-    if (check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->walls[4].x, model->walls[4].y,
-                        model->walls[4].width, model->walls[4].height)) {
-                            
-                            model->ball.vx = -model->ball.vx;
-                            model->ball.x = model->walls[4].x - BALL_WIDTH - 1; /* places ball opposite direction from wall so no longer overlapping */
-                        }
+    /* top wall collision (wall 0)*/
+    } else if (check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->walls[0].x, model->walls[0].y, model->walls[0].width, model->walls[0].height)) { 
+            model->ball.vy = -model->ball.vy;
+            model->ball.y = model->walls[0].y + model->walls[0].height + 1; /* places ball opposite direction from wall so no longer overlapping */
+    
+    /* left wall collision (wall 1)*/
+    } else if (check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->walls[1].x, model->walls[1].y, model->walls[1].width, model->walls[1].height)) {  
+            model->ball.vx = -model->ball.vx;
+            model->ball.x = model->walls[1].x + model->walls[1].width + 1; /* places ball opposite direction from wall so no longer overlapping */
+    
+    /* right wall collision (wall 2)*/
+    } else if (check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->walls[2].x, model->walls[2].y, model->walls[2].width, model->walls[2].height)) {
+            model->ball.vx = -model->ball.vx;
+            model->ball.x = model->walls[2].x - BALL_WIDTH - 1; /* places ball opposite direction from wall so no longer overlapping */
+    
+    /* launch lane left wall collision (wall 3)*/
+    } else if (check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->walls[3].x, model->walls[3].y, model->walls[3].width, model->walls[3].height)) {
+            model->ball.vx = -model->ball.vx;
+            model->ball.x = model->walls[3].x + model->walls[3].width + 1; /* places ball opposite direction from wall so no longer overlapping */
+    
+    /* launch lane right wall collision (wall 4)*/
+    } else if (check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->walls[4].x, model->walls[4].y, model->walls[4].width, model->walls[4].height)) {
+            model->ball.vx = -model->ball.vx;
+            model->ball.x = model->walls[4].x - BALL_WIDTH - 1; /* places ball opposite direction from wall so no longer overlapping */
+    
+    /*horizontal wall to the left of the left paddle (wall 5)*/
+    } else if (check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->walls[5].x, model->walls[5].y, model->walls[5].width, model->walls[5].height)) {
+            model->ball.vx = 5; /*pushes toward centre and up so the ball doesn't get stuck on wall*/
+            model->ball.vy = -5;
+            model->ball.y = model->walls[5].y - BALL_HEIGHT - 1;
 
+    /*horizontal wall to the right of the right paddle (wall 6)*/
+    } else if (check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->walls[6].x, model->walls[6].y, model->walls[6].width, model->walls[6].height)) {
+            model->ball.vx = -5; /*pushes toward centre and up so the ball doesn't get stuck on wall*/
+            model->ball.vy = -5;
+            model->ball.y = model->walls[6].y - BALL_HEIGHT - 1;
+    }
 
     /* Bumper collisions */
     for (i = 0; i < NUM_BUMPERS; i++) {
