@@ -22,7 +22,7 @@ void clear_screen(UINT32 *base){
     }
 }
 
-void clear_region(UINT32 *base, UINT16 row, UINT16 col, UINT16 length, UINT16 width)
+void clear_region(UINT32 *base, int row, int col, UINT16 length, UINT16 width)
 {
     UINT32 *start;
     UINT32 *curr;
@@ -43,7 +43,7 @@ void clear_region(UINT32 *base, UINT16 row, UINT16 col, UINT16 length, UINT16 wi
     NUM_OF_COL = 20;
     BITS_PER_COL = 32;
     
-    if (row >= SCREEN_HEIGHT || col >= SCREEN_WIDTH) { /* Reject if starting point is outside screen */
+    if (row >= SCREEN_HEIGHT || col >= SCREEN_WIDTH || row < 0 || col < 0) { /* Reject if starting point is outside screen */
         return;
     }
     
@@ -108,7 +108,7 @@ void clear_region(UINT32 *base, UINT16 row, UINT16 col, UINT16 length, UINT16 wi
  OUTPUT: None
 
 */
-void plot_pixel(UINT8 *base, UINT16 row, UINT16 col) {
+void plot_pixel(UINT8 *base, int row, int col) {
 if (col >= 0 && col < SCREEN_WIDTH && row >= 0 && row < SCREEN_HEIGHT){
     *(base + row * 80 + (col >> 3)) |= 1 << (7 - (col & 7));
 }
@@ -124,11 +124,12 @@ if (col >= 0 && col < SCREEN_WIDTH && row >= 0 && row < SCREEN_HEIGHT){
 
  OUTPUT: None
 */
-void plot_horizontal_line(UINT32 *base, UINT16 row, UINT16 col, UINT16 length){
+void plot_horizontal_line(UINT32 *base, int row, int col, UINT16 length){
     UINT16 end; /* last column to draw (after clipping) */
 	UINT16 x; /* current column being drawn */
+    UINT32 ULone = 1; /*Unsigned Long One*/
 	
-	if (row >= SCREEN_HEIGHT || col >= SCREEN_WIDTH) { /* Reject if starting point is outside screen */
+	if (row >= SCREEN_HEIGHT || col >= SCREEN_WIDTH || row < 0 || col < 0) { /* Reject if starting point is outside screen */
         return;
     }
     
@@ -139,7 +140,7 @@ void plot_horizontal_line(UINT32 *base, UINT16 row, UINT16 col, UINT16 length){
 	}
 	
     for (x = col; x < end; x++) { /* Draw pixel-by-pixel across the row */
-        *(base + (row << 4) + (row << 2) + (x >> 5)) |= (1 << (31 - (x & 31)));
+        *(base + (row << 4) + (row << 2) + (x >> 5)) |= (ULone << (31 - (x & 31)));
 		/* 
            Each screen row has 20 UINT32 long words (640 / 32).
            (x >> 5) selects which 32-pixel long word contains x.
@@ -158,11 +159,12 @@ void plot_horizontal_line(UINT32 *base, UINT16 row, UINT16 col, UINT16 length){
 
  OUTPUT: None
 */
-void plot_vertical_line(UINT32 *base, UINT16 row, UINT16 col, UINT16 length){
+void plot_vertical_line(UINT32 *base, int row, int col, UINT16 length){
     UINT16 end; /* last row to draw (after clipping) */
 	UINT16 y; /* current row being drawn */
+    UINT32 ULone = 1; /*Unsigned Long One*/
 	
-	if (row >= SCREEN_HEIGHT || col >= SCREEN_WIDTH) { /* Reject if starting point is outside screen */
+	if (row >= SCREEN_HEIGHT || col >= SCREEN_WIDTH || row < 0 || col < 0) { /* Reject if starting point is outside screen */
         return;
     }
     
@@ -173,7 +175,7 @@ void plot_vertical_line(UINT32 *base, UINT16 row, UINT16 col, UINT16 length){
 	}
 	
     for (y = row; y < end; y++) { /* Draw pixel-by-pixel down the column */
-        *(base + (y << 4) + (y << 2) + (col >> 5)) |= (1 << (31 - (col & 31)));
+        *(base + (y << 4) + (y << 2) + (col >> 5)) |= (ULone << (31 - (col & 31)));
 		/*
            y * 20 moves to correct screen row.
            (col >> 5) selects which 32-bit long word.
@@ -194,7 +196,7 @@ void plot_vertical_line(UINT32 *base, UINT16 row, UINT16 col, UINT16 length){
 
  OUTPUT: None
 */
-void plot_line(UINT32 *base, UINT16 start_row, UINT16 start_col, UINT16 end_row, UINT16 end_col){
+void plot_line(UINT32 *base, int start_row, int start_col, int end_row, int end_col){
 	/* Current pixel position */
 	int x0;
 	int y0;
@@ -277,11 +279,15 @@ void plot_line(UINT32 *base, UINT16 start_row, UINT16 start_col, UINT16 end_row,
 
  OUTPUT: None
 */
-void plot_character(UINT8 *base, UINT16 row, UINT16 col, char ch){
+void plot_character(UINT8 *base, int row, int col, char ch){
 	UINT16 frow, fcol;
 	UINT16 bits;
 	UINT16 screen_row, screen_col;
 	UINT32 Uone = 1;
+
+    if (row >= SCREEN_HEIGHT || col >= SCREEN_WIDTH || row < 0 || col < 0) { /* Reject if starting point is outside screen */
+        return;
+    }
 
 	/* Only allow printable ASCII characters (space to ~) */
 	if (ch < 32 || ch > 126){
@@ -312,7 +318,7 @@ void plot_character(UINT8 *base, UINT16 row, UINT16 col, char ch){
 
  OUTPUT: None
 */
-void plot_string(UINT8 *base, UINT16 row, UINT16 col, char *ch){
+void plot_string(UINT8 *base, int row, int col, char *ch){
 	while (*ch != '\0'){
 		plot_character(base, row, col, *ch);
 		col += 8;
@@ -326,11 +332,12 @@ void plot_string(UINT8 *base, UINT16 row, UINT16 col, char *ch){
 
  INPUT: Address(UINT16*): to the start of the screen
         Position(row,col): the coordinates of the top left pixel of the bitmap
+        Bitmap(const UINT8*): the starting address of the bitmap to be plotted
         Height: the lenth (number of rows) of the height in pixels of the bitmap
 
  OUTPUT: None
 */
-void plot_bitmap_8(UINT8 *base, UINT16 row, UINT16 col, const UINT8 *bitmap, UINT16 height) {
+void plot_bitmap_8(UINT8 *base, int row, int col, const UINT8 *bitmap, UINT16 height) {
     int i;
     UINT8 shift;
     UINT8 *target_byte;
@@ -369,11 +376,12 @@ void plot_bitmap_8(UINT8 *base, UINT16 row, UINT16 col, const UINT8 *bitmap, UIN
 
  INPUT: Address(UINT16*): to the start of the screen
         Position(row,col): the coordinates of the top left pixel of the bitmap
+        Bitmap(const UINT16*): the starting address of the bitmap to be plotted
         Height: the lenth (number of rows) of the height in pixels of the bitmap
 
  OUTPUT: None
 */
-void plot_bitmap_16(UINT16 *base, UINT16 row, UINT16 col, const UINT16 *bitmap, UINT16 height) {
+void plot_bitmap_16(UINT16 *base, int row, int col, const UINT16 *bitmap, UINT16 height) {
     int i;
     UINT16 shift;
     UINT16 *target_word;
@@ -412,11 +420,12 @@ void plot_bitmap_16(UINT16 *base, UINT16 row, UINT16 col, const UINT16 *bitmap, 
 
  INPUT: Address(UINT32*): to the start of the screen
         Position(row,col): the coordinates of the top left pixel of the bitmap
+        Bitmap(const UINT32*): the starting address of the bitmap to be plotted
         Height: the lenth (number of rows) of the height in pixels of the bitmap
 
  OUTPUT: None
 */
-void plot_bitmap_32(UINT32 *base, UINT16 row, UINT16 col, const UINT32 *bitmap, UINT16 height) {
+void plot_bitmap_32(UINT32 *base, int row, int col, const UINT32 *bitmap, UINT16 height) {
     int i;
     UINT32 shift;
     UINT32 *target_longword;
@@ -461,7 +470,7 @@ void plot_bitmap_32(UINT32 *base, UINT16 row, UINT16 col, const UINT32 *bitmap, 
 
  OUTPUT: None
 */
-void plot_rectangle(UINT32 *base, UINT16 row, UINT16 col, UINT16 length, UINT16 width){
+void plot_rectangle(UINT32 *base, int row, int col, UINT16 length, UINT16 width){
 
     UINT32 *start;
     UINT32 *curr;
@@ -482,13 +491,9 @@ void plot_rectangle(UINT32 *base, UINT16 row, UINT16 col, UINT16 length, UINT16 
     BITS_PER_COL = 32;
 
             
-    if (row >= SCREEN_HEIGHT || col >= SCREEN_WIDTH) { /* Reject if starting point is outside screen */
+    if (row >= SCREEN_HEIGHT || col >= SCREEN_WIDTH || row < 0 || col < 0) { /* Reject if starting point is outside screen */
         return;
     }
-    if (row < 0 || col < 0) { /* Reject if starting point is outside screen */
-        return;
-    }
-    
 	
 	if (width > SCREEN_WIDTH - col) { /* prevent wrap around to left of screen */
         width = SCREEN_WIDTH - col; 
@@ -545,7 +550,7 @@ void plot_rectangle(UINT32 *base, UINT16 row, UINT16 col, UINT16 length, UINT16 
 
  OUTPUT: None
 */
-void plot_square(UINT32 *base, UINT16 row, UINT16 col, UINT16 side){
+void plot_square(UINT32 *base, int row, int col, UINT16 side){
     plot_rectangle(base, row, col, side, side);
 }
 
@@ -566,7 +571,7 @@ void plot_square(UINT32 *base, UINT16 row, UINT16 col, UINT16 side){
  OUTPUT: None
 */
 
-void plot_triangle(UINT32 *base32, UINT16 row, UINT16 col, UINT16 base, UINT16 height, UINT8 direction){
+void plot_triangle(UINT32 *base32, int row, int col, UINT16 base, UINT16 height, UINT8 direction){
         
 
     UINT32 *start;
@@ -587,14 +592,9 @@ void plot_triangle(UINT32 *base32, UINT16 row, UINT16 col, UINT16 base, UINT16 h
     NUM_OF_COL = 20;
     BITS_PER_COL = 32;
         
-    if (row >= SCREEN_HEIGHT || col >= SCREEN_WIDTH) { /* Reject if starting point is outside screen */
+    if (row >= SCREEN_HEIGHT || col >= SCREEN_WIDTH || row < 0 || col < 0) { /* Reject if starting point is outside screen */
         return;
     }
-    if (row < 0 || col < 0) { /* Reject if starting point is outside screen */
-        return;
-    }
-    
-	
 
     /* Draw triangle row by row */
     for(i = 0; i < height; i++) 
