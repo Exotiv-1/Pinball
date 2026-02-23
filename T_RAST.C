@@ -1,3 +1,18 @@
+/*
+File Name: T_RAST.C
+Team Members: Abdul Mohammad, Paras Pundir, Thomas Gochnia
+
+Test driver for verifying raster library implementation
+
+============================ Compiling Steps =========================
+1. Place all files somewhere in Steem 'D:' 
+2. In Gulam, swap to the directory where the files are placed
+3. Type: make t_rast
+4. To run, type t_rast.tos
+5. Press any key to switch to the next test
+7. Type: Rm *.o *.tos, to remove all files before compiling again.
+*/
+
 #include <osbind.h>
 #include <stdio.h>
 #include "TYPES.H"
@@ -149,12 +164,9 @@ void test_plot_lines() {
     UINT32 *base32 = (UINT32 *)Physbase();
     UINT8 *base8 = (UINT8 *)Physbase();
 
-    clear_screen(base32);
-    plot_string(base8, 100, 50, "to begin horizontal line test, press enter");
-    Cnecin();
-    clear_screen(base32);
 
     plot_horizontal_line(base32, 50, 100, 300);
+    plot_horizontal_line(base32, 200, 400, 300);
     Cnecin();
     clear_screen(base32);
 
@@ -164,14 +176,15 @@ void test_plot_lines() {
     clear_screen(base32);
 
     plot_vertical_line(base32, 100, 50, 200);
+    plot_vertical_line(base32, 200, 300, 300);
     Cnecin();
     clear_screen(base32);
 
     plot_string(base8, 100, 50, "to begin plot line test, press enter");
     Cnecin();
     
-    for(i=0; i<650; i+=200){
-        for(j=0; j<400; j+=100){
+    for(i = 0; i < 650; i += 200){
+        for(j = 0; j < 400; j += 100){
         clear_screen(base32);
         plot_line(base32, 200,320 ,j,i);
         Cnecin();
@@ -203,7 +216,7 @@ void test_plot_text(UINT32 *base32) {
     plot_character(base8, 50, 110, 'L');
 
     plot_string(base8, 100, 50, "Hello, world!");
-    plot_string(base8, 150, 50, "581987187108-1-118-5117171");
+    plot_string(base8, 150, 50, "581987187108-123-118-5117171"); /*random numbers*/
 }
 
 void test_clear_region(UINT32 *base32) {
@@ -222,7 +235,7 @@ void test_plot_rectangle(){
     plot_string(base8, 100, 50, "to begin rectangle col test, press enter");
     Cnecin();
 
-    for(i=0; i<640; i+=50){
+    for(i = 0; i < 640; i += 50){
         clear_screen(base32);
         plot_rectangle(base32, 200, i, 50, 100);
         Cnecin();
@@ -233,7 +246,7 @@ void test_plot_rectangle(){
     Cnecin();
     clear_screen(base32);
 
-    for(i=0; i<400; i+=50){
+    for(i = 0; i < 400; i += 50){
         clear_screen(base32);
         plot_rectangle(base32,i,320 , 100, 50);
         Cnecin();
@@ -251,7 +264,7 @@ void test_plot_square(){
     Cnecin();
     clear_screen(base32);
 
-    for(i=0; i<400; i+=50){
+    for(i = 0; i < 400; i += 50){
         int row = 200 - (i / 2);
         int col = 320 - (i / 2);
 
@@ -271,7 +284,7 @@ void test_plot_triangle(){
     Cnecin();
     clear_screen(base32);
 
-    for(i=0; i<4; i++){
+    for(i = 0; i < 4; i++){
         clear_screen(base32);
         plot_triangle(base32, 200, 320, 100, 100, i);
         Cnecin();
@@ -294,6 +307,9 @@ int main() {
     UINT8 *base8 = (UINT8 *)Physbase();
     
 
+    clear_screen(base32);
+    plot_string(base8, 100, 50, "to begin text test, press enter");
+    Cnecin();
     /* text tests*/
     clear_screen(base32);
     test_plot_text(base32);
@@ -312,21 +328,6 @@ int main() {
     clear_screen(base32);
     plot_string(base8, 100, 50, "to begin lines test, press enter");
     Cnecin();
-    
-    /*shapes tests*/
-    clear_screen(base32);
-    test_plot_shapes(base32);
-    Cnecin();
-
-    test_plot_square();
-    test_plot_rectangle();
-    test_plot_triangle();
-    Cnecin();
-
-
-    clear_screen(base32);
-    plot_string(base8, 100, 50, "to begin text test, press enter");
-    Cnecin();
 
     /*lines test*/
     clear_screen(base32);
@@ -335,6 +336,17 @@ int main() {
 
     clear_screen(base32);
     plot_string(base8, 100, 50, "to begin shapes tests press enter");
+    Cnecin();
+    
+    /*shapes tests*/
+    clear_screen(base32);
+    test_plot_shapes(base32);
+    Cnecin();
+
+    clear_screen(base32);
+    test_plot_square();
+    test_plot_rectangle();
+    test_plot_triangle();
     Cnecin();
 
     clear_screen(base32);
