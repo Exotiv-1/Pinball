@@ -8,8 +8,9 @@ Implements the logic for chaning game score
 
 #include "SCORE.H"
 
-void score_add(Score *score, UINT16 points) {
+void score_add(Score *score, UINT32 points) {
     score->value += points;
+    update_score_display(score);
 }
 
 void score_reset(Score *score) {
