@@ -42,7 +42,18 @@ void clear_region(UINT32 *base, UINT16 row, UINT16 col, UINT16 length, UINT16 wi
     
     NUM_OF_COL = 20;
     BITS_PER_COL = 32;
-
+    
+    if (row >= SCREEN_HEIGHT || col >= SCREEN_WIDTH) { /* Reject if starting point is outside screen */
+        return;
+    }
+    
+	
+	if (width > SCREEN_WIDTH + col) { /* prevent wrap around to left of screen */
+        width = SCREEN_WIDTH - col; 
+    }
+    if (length > SCREEN_HEIGHT + row){  /* prevent wrap around to left of screen */
+        length = SCREEN_HEIGHT - row; 
+    }
     /* Calculate starting address */
     start = base + (row * NUM_OF_COL) + (col >> 5);/*(col>>5) = col/32*/
 
@@ -470,6 +481,18 @@ void plot_rectangle(UINT32 *base, UINT16 row, UINT16 col, UINT16 length, UINT16 
     NUM_OF_COL = 20;
     BITS_PER_COL = 32;
 
+            
+    if (row >= SCREEN_HEIGHT || col >= SCREEN_WIDTH) { /* Reject if starting point is outside screen */
+        return;
+    }
+    
+	
+	if (width > SCREEN_WIDTH + col) { /* prevent wrap around to left of screen */
+        width = SCREEN_WIDTH - col; 
+    }
+    if (length > SCREEN_HEIGHT + row){  /* prevent wrap around to left of screen */
+        length = SCREEN_HEIGHT - row; 
+    }
     /* Calculate starting address */
     start = base + (row * NUM_OF_COL) + (col >> 5);/*(col>>5) = col/32*/
 

@@ -10,7 +10,9 @@ void test_plot_bitmap_32(UINT32 *base32);
 void test_plot_lines(UINT32 *base32);
 void test_plot_shapes(UINT32 *base32);
 void test_plot_text(UINT32 *base32);
-void test_clear_region(UINT32 *base32);
+void test_plot_rectangle(UINT32 *base32);
+void test_plot_square(UINT32 *base32);
+void test_plot_triangle(UINT32 *base3);
 
 const UINT8 BALL_BITMAP[8] = {
     0x00,
@@ -180,6 +182,17 @@ void test_clear_region(UINT32 *base32) {
 
     clear_region(base32, 150, 150, 100, 200);
 }
+
+
+void test_plot_rectangle(UINT32 *base32){
+    int i;
+    for(i=0, i<640; i=+20 )
+
+}
+
+
+
+
 
 
 int main() {
