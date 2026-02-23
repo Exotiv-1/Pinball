@@ -33,6 +33,7 @@ int main() {
     Cnecin();
     clear_screen(base32);
 
+    model.score.value = 100;
     model.paddles[0].current_slant = 1;
     model.paddles[1].current_slant = 1;
     model.bumpers[0].is_lit = 1;
@@ -46,6 +47,7 @@ int main() {
     Cnecin();
     clear_screen(base32);
 
+    score_add(&model.score, 10000000);
     model.paddles[0].current_slant = 2;
     model.paddles[1].current_slant = 2;
     model.bumpers[0].is_lit = 0;
