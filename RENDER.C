@@ -94,10 +94,8 @@ void render_score(UINT32 current_score, UINT8 *base8) {
     
 }
 
-
-void render_model(const Model *model, UINT32 *base32) {
+void render_background(const Model *model, UINT32 *base32) {
     int i;
-    UINT16 *base16 = (UINT16 *)base32;
     UINT8 *base8 = (UINT8 *)base32;
 
     clear_screen(base32);
@@ -106,17 +104,54 @@ void render_model(const Model *model, UINT32 *base32) {
         render_wall(&model->walls[i], base32);
     }
 
+    plot_string(base8, 10, 10, "SCORE:");
+    
+}
+
+
+void render_model(const Model *old_model, const Model *new_model, UINT32 *base32) {
+    int i;
+    UINT16 *base16 = (UINT16 *)base32;
+    UINT8 *base8 = (UINT8 *)base32;
+
+    /* clear all old positions of paddle, ball, bumpers, and score */
+    if (old_model->balls_remaining > 0) {
+        clear_region(base32, old_model->ball.y, old_model->ball.x, BALL_HEIGHT, BALL_WIDTH);
+    }
+
+    /*the paddle slants shift up the bitmap up to 18 pixels higher, so erase the whole thing starting from y - 18 */
+    clear_region(base32, old_model->paddles[0].y - 18, old_model->paddles[0].x, 42, 32);
+    clear_region(base32, old_model->paddles[1].y - 18, old_model->paddles[1].x, 42, 32);
+
+    /* clear old bumpers */
     for (i = 0; i < NUM_BUMPERS; i++) {
-        render_bumper(&model->bumpers[i], base32, model->bumpers[i].is_lit);
+        clear_region(base32, old_model->bumpers[i].y, old_model->bumpers[i].x, BUMPER_HEIGHT, BUMPER_WIDTH);
     }
 
-    render_left_paddle(&model->paddles[0], base32);
-    render_right_paddle(&model->paddles[1], base32);
+    /* clear old score numbers */
+    clear_region(base32, 10, 66, 8, 48);
 
-    if (model->balls_remaining > 0) {
-        render_ball(&model->ball, base16);
+
+
+    /* render all the new positions*/
+
+    /* renders the floors again since a chunk gets cleared when changing paddle slants */
+    render_wall(&new_model->walls[5], base32);
+    render_wall(&new_model->walls[6], base32);
+
+
+
+    for (i = 0; i < NUM_BUMPERS; i++) {
+        render_bumper(&new_model->bumpers[i], base32, new_model->bumpers[i].is_lit);
     }
 
-    render_score(model->score.value, base8);
+    render_left_paddle(&new_model->paddles[0], base32);
+    render_right_paddle(&new_model->paddles[1], base32);
+
+    if (new_model->balls_remaining > 0) {
+        render_ball(&new_model->ball, base16);
+    }
+
+    render_score(new_model->score.value, base8);
 
 }
