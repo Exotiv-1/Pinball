@@ -34,7 +34,7 @@ void clear_region(UINT32 *base, int row, int col, UINT16 length, UINT16 width);
 
  PURPOSE: Plots a single pixel on the screen.
 
- INPUT: Address(UINT32*): to the start of the screen
+ INPUT: Address(UINT8*): to the start of the screen
         Position(row,col): the location of the pixel to plot
 
  OUTPUT: None
@@ -47,7 +47,7 @@ void plot_pixel(UINT8 *base, int row, int col);
 
  PURPOSE: Plot a hoizontal line on the screen. The horizontal line is specified by the leftmost pixel of the line and the length of the line.
 
- INPUT: Address(UINT8*): to the start of the screen
+ INPUT: Address(UINT32*): to the start of the screen
         Position(row,col): the coordinates of the leftmost pixel of the horizontal line
         Length: the lenth in pixels of the line
 
@@ -113,7 +113,7 @@ void plot_square(UINT32 *base, int row, int col, UINT16 side);
 
  PURPOSE: Plots a triangle on the screen given by the coordinate of the 90° angle, the length of the base, the length of the height, and the direction of the triangle.
 
- INPUT: Address(UINT8*): to the start of the screen
+ INPUT: Address(UINT32*): to the start of the screen
         Position(row,col): the coordinates of the pixel of the 90° angle of the triangle
         Height: the lenth (number of rows) of the height in pixels of the triangle
         Direction: Describes where the coordinate is relative to the rest of the triangle
@@ -125,24 +125,24 @@ void plot_square(UINT32 *base, int row, int col, UINT16 side);
 
  OUTPUT: None
 */
-void plot_triangle(UINT32 *base32, int row, int col, UINT16 base, UINT16 height, UINT8 direction);
+void plot_triangle(UINT32 *base, int row, int col, UINT16 triangle_base, UINT16 height, UINT8 direction);
 
 
-/*----- Function: plot_bitmap_8 -----
+/*----- Function: plot_8bit_bitmap -----
 
  PURPOSE: Plots a bitmap to the screen given by the top left pixel of the bitmap and the height of bitmap.
 
- INPUT: Address(UINT16*): to the start of the screen
+ INPUT: Address(UINT8*): to the start of the screen
         Position(row,col): the coordinates of the top left pixel of the bitmap
         Bitmap(const UINT8*): the starting address of the bitmap to be plotted
         Height: the lenth (number of rows) of the height in pixels of the bitmap
 
  OUTPUT: None
 */
-void plot_bitmap_8(UINT8 *base, int row, int col, const UINT8 *bitmap, UINT16 height);
+void plot_8bit_bitmap(UINT8 *base, int row, int col, const UINT8 *bitmap, UINT16 height);
 
 
-/*----- Function: plot_bitmap_16 -----
+/*----- Function: plot_16bit_bitmap -----
 
  PURPOSE: Plots a bitmap to the screen given by the top left pixel of the bitmap and the height of bitmap.
 
@@ -153,10 +153,10 @@ void plot_bitmap_8(UINT8 *base, int row, int col, const UINT8 *bitmap, UINT16 he
 
  OUTPUT: None
 */
-void plot_bitmap_16(UINT16 *base, int row, int col, const UINT16 *bitmap, UINT16 height);
+void plot_16bit_bitmap(UINT16 *base, int row, int col, const UINT16 *bitmap, UINT16 height);
 
 
-/*----- Function: plot_bitmap_32 -----
+/*----- Function: plot_32bit_bitmap -----
 
  PURPOSE: Plots a bitmap to the screen given by the top left pixel of the bitmap and the height of bitmap.
 
@@ -167,14 +167,14 @@ void plot_bitmap_16(UINT16 *base, int row, int col, const UINT16 *bitmap, UINT16
 
  OUTPUT: None
 */
-void plot_bitmap_32(UINT32 *base, int row, int col, const UINT32 *bitmap, UINT16 height);
+void plot_32bit_bitmap(UINT32 *base, int row, int col, const UINT32 *bitmap, UINT16 height);
 
 
 /*----- Function: plot_character -----
 
  PURPOSE: Plots a single character, as a bitmap from a font table, to the screen.
 
- INPUT: Address(UINT32*): to the start of the screen
+ INPUT: Address(UINT8*): to the start of the screen
         Position(row,col): the coordinates of the top left pixel of the character
         ch(char): the character to be written to the screen
 
@@ -187,7 +187,7 @@ void plot_character(UINT8 *base, int row, int col, char ch);
 
  PURPOSE: Plots a string, as a sequence of bitmaps from a font table, to the screen.
 
- INPUT: Address(UINT32*): to the start of the screen
+ INPUT: Address(UINT8*): to the start of the screen
         Position(row,col): the coordinates of the top left pixel of the string
         ch(c-string): the string to be written to the screen
 
