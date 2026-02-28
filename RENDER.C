@@ -14,7 +14,7 @@ Implements the functions for every object to appear on the screen
 
 
 void render_ball(const Ball *ball, UINT16 *base16) {
-    plot_bitmap_16(base16, ball->y, ball->x, BALL16_BITMAP, BALL_HEIGHT);
+    plot_16bit_bitmap(base16, ball->y, ball->x, BALL16_BITMAP, BALL_HEIGHT);
 }
 
 void render_left_paddle(const Paddle *paddle, UINT32 *base32) {
@@ -32,7 +32,7 @@ void render_left_paddle(const Paddle *paddle, UINT32 *base32) {
         render_y -= 18;
     }
 
-    plot_bitmap_32(base32, render_y, paddle->x, bitmap, 32);
+    plot_32bit_bitmap(base32, render_y, paddle->x, bitmap, 32);
 }
 
 void render_right_paddle(const Paddle *paddle, UINT32 *base32) {
@@ -50,7 +50,7 @@ void render_right_paddle(const Paddle *paddle, UINT32 *base32) {
         render_y -= 18;
     }
 
-    plot_bitmap_32(base32, render_y, paddle->x, bitmap, 32);
+    plot_32bit_bitmap(base32, render_y, paddle->x, bitmap, 32);
 }
 
 void render_bumper(const Bumper *bumper, UINT32 *base32, int is_lit) {
@@ -76,7 +76,7 @@ void render_bumper(const Bumper *bumper, UINT32 *base32, int is_lit) {
         }
     }
 
-    plot_bitmap_32(base32, bumper->y, bumper->x, bitmap, BUMPER_HEIGHT);
+    plot_32bit_bitmap(base32, bumper->y, bumper->x, bitmap, BUMPER_HEIGHT);
 }
 
 void render_wall(const Wall *wall, UINT32 *base32) {
