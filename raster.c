@@ -92,7 +92,7 @@ void clear_region(UINT32 *base, int row, int col, UINT16 length, UINT16 width)
                 mask = 0xFFFFFFFFUL;
             } else {
                 /* 1UL ensures the shift happens in a 32-bit register */
-                mask = ((LONG_ONE << bits_to_clear) - 1) << shift_position; /*solution for bitmasks from this link https://tinyurl.com/5be5b63z*/
+                mask = ((LONG_ONE << bits_to_clear) - 1) << shift_position; /*solution for bitmasks from this link https://tinyurl.com/5be5b63z */
             }
 
             mask = ~mask; /*flip mask to clear*/
@@ -538,7 +538,7 @@ void plot_rectangle(UINT32 *base, int row, int col, UINT16 length, UINT16 width)
             if (bits_to_clear == 32) {/*added due to bug in c*/
                 mask = 0xFFFFFFFFUL;
             } else {
-             mask = ((LONG_ONE << bits_to_clear) - 1) << shift_position; /*solution for bitmasks from this link https://tinyurl.com/5be5b63z*/
+             mask = ((LONG_ONE << bits_to_clear) - 1) << shift_position; /*solution for bitmasks from this link https://tinyurl.com/5be5b63z */
             }
             
             *curr = *curr | mask;
@@ -672,7 +672,7 @@ void plot_triangle(UINT32 *base, int row, int col, UINT16 triangle_base, UINT16 
                 mask = 0xFFFFFFFFUL;
             } else {
                
-             mask = ((LONG_ONE << bits_to_clear) - 1) << shift_position; /*solution for bitmasks from this link https://tinyurl.com/5be5b63z*/
+             mask = ((LONG_ONE << bits_to_clear) - 1) << shift_position; /*solution for bitmasks from this link https://tinyurl.com/5be5b63z */
             }
                              
             *curr = *curr | mask;
