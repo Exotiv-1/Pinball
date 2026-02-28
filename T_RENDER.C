@@ -22,42 +22,43 @@ Test driver for verifying the render implementation
 void disable_cursor();
 
 int main() {
-    Model model;
+    Model old_model, new_model;
     UINT32 *base32 = (UINT32 *)Physbase();
 
-    init_model(&model);
+    init_model(&new_model);
+    old_model = new_model; /* save inital state */
 
     disable_cursor();
-    render_model(&model, base32);
-    disable_cursor();
+    render_background(&new_model, base32); /* renders the walls are score text */
+    render_model(&old_model, &new_model, base32); /* renders the inital positions*/
     Cnecin();
-    clear_screen(base32);
 
-    model.score.value = 100;
-    model.paddles[0].current_slant = 1;
-    model.paddles[1].current_slant = 1;
-    model.bumpers[0].is_lit = 1;
-    model.bumpers[1].is_lit = 1;
-    model.bumpers[2].is_lit = 1;
-    model.ball.x = 300;
-    model.ball.y = 140;
+    old_model = new_model; /* save the previous state before changing */
 
-    render_model(&model, base32);
-    disable_cursor();
+    new_model.score.value = 100;
+    new_model.paddles[0].current_slant = 1;
+    new_model.paddles[1].current_slant = 1;
+    new_model.bumpers[0].is_lit = 1;
+    new_model.bumpers[1].is_lit = 1;
+    new_model.bumpers[2].is_lit = 1;
+    new_model.ball.x = 160;
+    new_model.ball.y = 140;
+
+    render_model(&old_model, &new_model, base32);
     Cnecin();
-    clear_screen(base32);
 
-    score_add(&model.score, 10000000);
-    model.paddles[0].current_slant = 2;
-    model.paddles[1].current_slant = 2;
-    model.bumpers[0].is_lit = 0;
-    model.bumpers[1].is_lit = 0;
-    model.bumpers[2].is_lit = 0;
-    model.ball.x = 400;
-    model.ball.y = 100;
+    old_model = new_model; /* save the previous state before changing */
 
-    render_model(&model, base32);
-    disable_cursor();
+    score_add(&new_model.score, 10000000);
+    new_model.paddles[0].current_slant = 2;
+    new_model.paddles[1].current_slant = 2;
+    new_model.bumpers[0].is_lit = 0;
+    new_model.bumpers[1].is_lit = 0;
+    new_model.bumpers[2].is_lit = 0;
+    new_model.ball.x = 400;
+    new_model.ball.y = 100;
+
+    render_model(&old_model, &new_model, base32);
     Cnecin();
     clear_screen(base32);
 

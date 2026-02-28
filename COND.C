@@ -202,8 +202,8 @@ void process_cond_events(Model *model) {
         model->balls_remaining--;
 
         if (model->balls_remaining > 0) { /* reset ball */
-                model->ball.x = 475;
-                model->ball.y = 350;
+                model->ball.x = 472;
+                model->ball.y = 330;
                 model->ball.vx = 0;
                 model->ball.vy = 0;
         } else {

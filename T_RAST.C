@@ -19,9 +19,9 @@ Test driver for verifying raster library implementation
 #include "raster.h"
 #include "BITMAPS.H"
 
-void test_plot_bitmap_8(UINT32 *base32);
-void test_plot_bitmap_16(UINT32 *base32);
-void test_plot_bitmap_32(UINT32 *base32);
+void test_plot_8bit_bitmap(UINT32 *base32);
+void test_plot_16bit_bitmap(UINT32 *base32);
+void test_plot_32bit_bitmap(UINT32 *base32);
 void test_plot_lines();
 void test_plot_shapes(UINT32 *base32);
 void test_plot_text(UINT32 *base32);
@@ -95,66 +95,66 @@ const UINT32 WB25_BITMAP[32] = { /* white bumper with 25*/
 }; 
 
 
-void test_plot_bitmap_32(UINT32 *base32) {
+void test_plot_32bit_bitmap(UINT32 *base32) {
   
     /*Perfectly aligned, shift = 0*/
-    plot_bitmap_32(base32, 300, 320, WB25_BITMAP, 32);
+    plot_32bit_bitmap(base32, 300, 320, WB25_BITMAP, 32);
 
     /* not aligned, shift = 27*/
-    plot_bitmap_32(base32, 300, 347, WB25_BITMAP, 32);
+    plot_32bit_bitmap(base32, 300, 347, WB25_BITMAP, 32);
 
     /* top left corner*/
-    plot_bitmap_32(base32, 30, 0, WB25_BITMAP, 32);
+    plot_32bit_bitmap(base32, 30, 0, WB25_BITMAP, 32);
 
     /* should draw first 16 pixels, then the rest clip off the right side, no warp around*/
-    plot_bitmap_32(base32, 50, 624, WB25_BITMAP, 32);
+    plot_32bit_bitmap(base32, 50, 624, WB25_BITMAP, 32);
 
     /* should draw nothing, since off screen */
-    plot_bitmap_32(base32, 200, 640, WB25_BITMAP, 32);
+    plot_32bit_bitmap(base32, 200, 640, WB25_BITMAP, 32);
 
 
 }
 
-void test_plot_bitmap_16(UINT32 *base32) {
+void test_plot_16bit_bitmap(UINT32 *base32) {
     UINT16 *base16 = (UINT16 *)base32;
     
     /*Perfectly aligned, shift = 0*/
-    plot_bitmap_16(base16, 200, 320, HOLLOW, 16);
+    plot_16bit_bitmap(base16, 200, 320, HOLLOW, 16);
 
     /* not aligned, shift = 11*/
-    plot_bitmap_16(base16, 200, 347, HOLLOW, 16);
+    plot_16bit_bitmap(base16, 200, 347, HOLLOW, 16);
 
     /* top left corner*/
-    plot_bitmap_16(base16, 10, 0, HOLLOW, 16);
+    plot_16bit_bitmap(base16, 10, 0, HOLLOW, 16);
 
     /* should draw first 8 pixels, then the rest clip off the right side, no warp around*/
-    plot_bitmap_16(base16, 100, 632, HOLLOW, 16);
+    plot_16bit_bitmap(base16, 100, 632, HOLLOW, 16);
 
     /* should draw nothing, since off screen */
-    plot_bitmap_16(base16, 200, 640, HOLLOW, 16);
+    plot_16bit_bitmap(base16, 200, 640, HOLLOW, 16);
 
 
 }
 
 
 
-void test_plot_bitmap_8(UINT32 *base32) {
+void test_plot_8bit_bitmap(UINT32 *base32) {
     UINT8 *base8 = (UINT8 *)base32;
     
     /*Perfectly aligned, shift = 0*/
-    plot_bitmap_8(base8, 100, 320, BALL_BITMAP, 8);
+    plot_8bit_bitmap(base8, 100, 320, BALL_BITMAP, 8);
 
     /* not aligned, shift = 3*/
-    plot_bitmap_8(base8, 100, 347, BALL_BITMAP, 8);
+    plot_8bit_bitmap(base8, 100, 347, BALL_BITMAP, 8);
 
     /* top left corner*/
-    plot_bitmap_8(base8, 0, 0, BALL_BITMAP, 8);
+    plot_8bit_bitmap(base8, 0, 0, BALL_BITMAP, 8);
 
     /* should draw first 4 pixels, then the rest clip off the right side, no warp around*/
-    plot_bitmap_8(base8, 200, 636, BALL_BITMAP, 8);
+    plot_8bit_bitmap(base8, 200, 636, BALL_BITMAP, 8);
 
     /* should draw nothing, since off screen */
-    plot_bitmap_8(base8, 200, 640, BALL_BITMAP, 8);
+    plot_8bit_bitmap(base8, 200, 640, BALL_BITMAP, 8);
 
 }
 
@@ -320,9 +320,9 @@ int main() {
     Cnecin();
     /*Bitmap tests*/
     clear_screen(base32);
-    test_plot_bitmap_8(base32);
-    test_plot_bitmap_16(base32);
-    test_plot_bitmap_32(base32);
+    test_plot_8bit_bitmap(base32);
+    test_plot_16bit_bitmap(base32);
+    test_plot_32bit_bitmap(base32);
     Cnecin();
 
     clear_screen(base32);
