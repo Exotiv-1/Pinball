@@ -24,7 +24,7 @@ typedef struct {
     Paddle paddles[2];  /* 0 is left paddle, 1 is right paddle */
     Bumper bumpers[NUM_BUMPERS]; /* 0 = 25 point bumper, 1 = 50 point bumper, 2 = 100 point bumper*/
     Wall walls[NUM_WALLS]; /*0 = top wall, 1 = left wall, 2 = right wall, 3 = launch lane left wall, 
-                            4 = launch lane right wall*, 5 = horizontal wall to the left of the left paddle, 6 = horizontal wall to the right of the right wall */
+                            4 = launch lane right wall*, 5 = horizontal wall to the left of the left paddle, 6 = horizontal wall to the right of the right paddle */
     Score score;
     int balls_remaining;
     int game_over;  /* 1 if game over, 0 otherwise*/
