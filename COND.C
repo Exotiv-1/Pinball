@@ -9,22 +9,32 @@ Implements the condition-based events functions for resolving collisions, scorin
 #include "SCORE.H"
 
 /* 
-    1. x1 < (x2 + w2) = object 1's left is to the left of object  2's right
-    2. (x1 + w1) > x2 = object 1's right is to the right of object 2's left
-    3. y1 < (y2 + h2) = object 1's top is above object 2's bottom
-    4. (y1 + h1) > y2 = object 1's bottom is below object 2's top
-    If all 4 are true, then there is a overlap. So there is a collision.
+    Parameters:
+        x1, y1 - the position of the first object (for example the ball)
+        w1, h1 - the width and height of the first object
+        x2, y2 - the position of the second object (for example the paddle)
+        w2, h2 - the width and height of the second object
+    
+    Purpose:
+        1. x1 < (x2 + w2) = object 1's left is to the left of object  2's right
+        2. (x1 + w1) > x2 = object 1's right is to the right of object 2's left
+        3. y1 < (y2 + h2) = object 1's top is above object 2's bottom
+        4. (y1 + h1) > y2 = object 1's bottom is below object 2's top
+        If all 4 are true, then there is a overlap. So there is a collision.
+    
+    Returns:
+        1 if there is an overlap, 0 otherwise
 */
 int check_collision(int x1, int y1, int w1, int h1, int x2, int y2, int w2, int h2) {
     return (x1 < (x2 + w2) && (x1 + w1) > x2 && y1 < (y2 + h2) && (y1 + h1) > y2);
 }
 
 
-void process_cond_events(Model *model) {
-    int i;
-    int ball_centre_x, ball_centre_y, bump_centre_x, bump_centre_y;
-    int dist_x, dist_y, pos_dist_x, pos_dist_y, overlap_x, overlap_y;
-
+/* 
+    checks for overlap between the ball and all the walls. If a collision occurs, 
+    it updates the balls position and reverses its velocity based on the wall it hits.
+*/
+void check_wall_collisions(Model *model) {
     /* Wall Collisions */
     /* left wall and top wall corner collision (wall 1 and 0)*/
     if (check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->walls[1].x, model->walls[1].y, model->walls[1].width, model->walls[1].height) && 
@@ -90,6 +100,17 @@ void process_cond_events(Model *model) {
             model->ball.vy = -5;
             model->ball.y = model->walls[6].y - BALL_HEIGHT - 1;
     }
+}
+
+/* 
+    checks for overlap between the ball and all the bumpers. If a collision occurs, 
+    it adds the bumper's point value to the score and updates the balls position and 
+    reverses its velocity based on where the ball hit the bumper.
+*/
+void check_bumper_collisions(Model *model) {
+    int i;
+    int ball_centre_x, ball_centre_y, bump_centre_x, bump_centre_y;
+    int dist_x, dist_y, pos_dist_x, pos_dist_y, overlap_x, overlap_y;
 
     /* Bumper collisions */
     for (i = 0; i < NUM_BUMPERS; i++) {
@@ -144,6 +165,16 @@ void process_cond_events(Model *model) {
             }
         }
     }
+}
+
+
+/* 
+    checks for overlap between the ball and the paddles. If a collision occurs, 
+    it does a vertical rebound based on the current slant of the paddles, and
+    a horizontal rebound based on which half of the paddle was hit.
+*/
+void check_paddle_collisions(Model *model) {
+    int i;
 
     /* paddle collision */
     for (i = 0; i < 2; i++) {
@@ -195,9 +226,17 @@ void process_cond_events(Model *model) {
             model->ball.y = model->paddles[i].y - BALL_HEIGHT - 1; /* places ball opposite direction from paddle so no longer overlapping */
         }
     }
+}
 
+
+/* 
+    checks for if the ball has fallen bellow the paddles (y > 390).
+    If it has, it decrements the remaining balls and resets the ball to
+    the launch lane, or triggers the game over state if no balls remain.
+*/
+void check_drain_condition(Model *model) {
+    
     /* Drain area/game over*/
-
     if (model->ball.y > 390) {
         model->balls_remaining--;
 
@@ -210,6 +249,14 @@ void process_cond_events(Model *model) {
             model->game_over = 1;
         }
     }
+}
 
 
+
+/*Checks for ball-wall collisions,ball-bumper collisions, ball-paddle collisions, and ball drain*/
+void process_cond_events(Model *model) {
+    check_wall_collisions(model);
+    check_bumper_collisions(model);
+    check_paddle_collisions(model);
+    check_drain_condition(model);
 }
