@@ -110,7 +110,7 @@ void process_cond_events(Model *model) {
             /* take the positive distance */
             if (dist_x > 0) {
                 pos_dist_x = dist_x;
-            } else{
+            } else {
                 pos_dist_x = -dist_x;
             }
 
