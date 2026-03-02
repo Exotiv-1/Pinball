@@ -25,7 +25,7 @@ void request_right_paddle_down(Model *model) {
 }
 
 void request_launch_ball(Model *model) {
-    if (model->ball.x == 475 && model->ball.y == 350 && model->ball.vx == 0 && model->ball.vy == 0 && model->balls_remaining > 0) {
+    if (model->ball.x == 472 && model->ball.y == 330 && model->ball.vx == 0 && model->ball.vy == 0 && model->balls_remaining > 0) {
         model->ball.vy = -10;
         model->ball.vx = -2;
     }
