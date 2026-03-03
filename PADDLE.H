@@ -13,7 +13,7 @@ paddle slants
 #include "TYPES.H"
 
 #define PADDLE_WIDTH  32
-#define PADDLE_HEIGHT 16
+#define PADDLE_HEIGHT 32
 
 typedef struct {
     int x;   /* current x postion */
