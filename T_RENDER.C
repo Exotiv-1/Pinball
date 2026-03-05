@@ -10,7 +10,7 @@ Test driver for verifying the render implementation
 3. Type: make t_render
 4. To run, type t_render.tos
 5. Press any key to switch to next render
-7. Type: Rm *.o *.tos, to remove all files before compiling again.
+7. Type: make clean to remove old compiled files before compiling again.
 */
 
 #include <stdio.h>

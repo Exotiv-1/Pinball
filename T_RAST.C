@@ -10,7 +10,7 @@ Test driver for verifying raster library implementation
 3. Type: make t_rast
 4. To run, type t_rast.tos
 5. Press any key to switch to the next test
-7. Type: Rm *.o *.tos, to remove all files before compiling again.
+7. Type: make clean to remove old compiled files before compiling again.
 */
 
 #include <osbind.h>
