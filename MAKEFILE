@@ -10,6 +10,16 @@ t_render: t_render.o render.o raster.o model.o bitmaps.o score.o font.o
 t_rast: t_rast.o raster.o font.o
 	cc68x -g t_rast.o raster.o font.o -o t_rast.tos
 
+# Input Test Driver
+t_input: t_input.o input.o
+	cc68x -g t_input.o input.o -o t_input.tos
+
+t_input.o: t_input.c input.h
+	cc68x -g -c t_input.c
+
+input.o: input.c input.h
+	cc68x -g -c input.c
+
 t_model.o: t_model.c events.h model.h
 	cc68x -g -c t_model.c
 
@@ -55,4 +65,6 @@ bitmaps.o: bitmaps.c bitmaps.h
 font.o: font.c font.h types.h
 	cc68x -g -c font.c
 
-
+# Clean up
+clean:
+	$(RM) *.o *.tos *.txt
