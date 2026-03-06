@@ -45,6 +45,51 @@ int main() {
     init_model(&new_model);
     old_model = new_model; /* save inital state */
 
+    render_background(&new_model, base32); /* renders the walls are score text */
+    render_model(&old_model, &new_model, base32); /* renders the inital positions*/
+
+    quit = 0; /* sets quit = false*/
+
+    timeThen = get_time(); /* inital time */
+
+    while (!quit) {
+
+        if (has_input()) {
+            char key = get_input();
+
+            if (key == 'a' || key == 'A') {
+                request_left_paddle_up(&new_model);
+            } else if (key == 'd' || key == 'D') {
+                request_right_paddle_up(&new_model);
+            } else if (key == ' ') { /* Space bar */
+                request_launch_ball(&new_model);
+            } else if (key == 27) { /* Esc key */
+                request_quit(&new_model);
+            }
+        }
+
+        timeNow = get_time();
+        timeElapsed = timeNow - timeThen;
+
+        /* check if the clock ticked */
+        if (timeElapsed > 0) {
+
+            old_model = new_model; /* save the previous state before changing */
+
+            process_synch_events(&new_model);
+
+            process_cond_events(&new_model);
+
+            render_model(&old_model, &new_model, base32);
+
+            timeThen = timeNow;
+        }
+
+
+
+    }
+
+
 
     return 0;
 }
