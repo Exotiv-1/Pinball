@@ -1,3 +1,7 @@
+# Main Game
+pinball: pinball.o model.o asynch.o synch.o cond.o score.o ball.o paddle.o bumper.o render.o raster.o bitmaps.o font.o input.o
+	cc68x -g pinball.o model.o asynch.o synch.o cond.o score.o ball.o paddle.o bumper.o render.o raster.o bitmaps.o font.o input.o -o pinball.tos
+
 # Model Test Driver
 t_model: t_model.o model.o asynch.o synch.o cond.o score.o ball.o paddle.o bumper.o
 	cc68x -g t_model.o model.o asynch.o synch.o cond.o score.o ball.o paddle.o bumper.o -o t_model.tos
@@ -19,6 +23,9 @@ t_input.o: t_input.c input.h
 
 input.o: input.c input.h
 	cc68x -g -c input.c
+
+pinball.o: pinball.c model.h events.h render.h raster.h types.h input.h
+	cc68x -g -c pinball.c
 
 t_model.o: t_model.c events.h model.h
 	cc68x -g -c t_model.c
