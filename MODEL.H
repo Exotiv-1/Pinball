@@ -27,7 +27,7 @@ typedef struct {
                             4 = launch lane right wall*, 5 = horizontal wall to the left of the left paddle, 6 = horizontal wall to the right of the right paddle */
     Score score;
     int balls_remaining;
-    int game_over;  /* 1 if game over, 0 otherwise*/
+    int game_over;  /* 2 is quit the game, 1 is out of balls, 0 is just normal gameplay */
 } Model;
 
 /* initializes all objects in the model to their starting positions */

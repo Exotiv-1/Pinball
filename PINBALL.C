@@ -64,7 +64,7 @@ int main() {
             } else if (key == ' ') { /* Space bar */
                 request_launch_ball(&new_model);
             } else if (key == 27) { /* Esc key */
-                request_quit(&new_model);
+                request_quit(&new_model); /* sets the game_over to 2*/
             }
         }
 
@@ -85,7 +85,9 @@ int main() {
             timeThen = timeNow;
         }
 
-
+        if (new_model.game_over == 1 || new_model.game_over == 2) {
+            quit = 1;
+        }
 
     }
 
