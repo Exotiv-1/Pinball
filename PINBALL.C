@@ -66,6 +66,8 @@ int main() {
             } else if (key == 27) { /* Esc key */
                 request_quit(&new_model); /* sets the game_over to 2*/
             }
+
+            /*TODO: FIX THE PADDLE SLANT NOT GOING DOWN WHEN KEY RELEASED*/
         }
 
         timeNow = get_time();
