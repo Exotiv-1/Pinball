@@ -97,8 +97,6 @@ void render_score(UINT32 current_score, UINT8 *base8) {
 
     sprintf(score_text, "%06lu", current_score); /*converts integer score to 6 digit string*/
 
-    plot_string(base8, 10, 10, "SCORE:");
-
     plot_string(base8, 10, 66, score_text);
     
 }
