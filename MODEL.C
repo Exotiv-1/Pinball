@@ -77,6 +77,12 @@ void init_model(Model *model) {
     model->walls[6].width = 107;
     model->walls[6].height = 100;
 
+    /*rebound zone, top right corner of launch lane */
+    model->walls[7].x = 470;
+    model->walls[7].y = 10;
+    model->walls[7].width = 20;
+    model->walls[7].height = 15;
+
     /* bumper with 25 points */
     model->bumpers[0].x = 209;
     model->bumpers[0].y = 200;
