@@ -68,6 +68,9 @@ int main() {
             }
 
             /*TODO: FIX THE PADDLE SLANT NOT GOING DOWN WHEN KEY RELEASED*/
+        } else {
+            request_left_paddle_down(&new_model);
+            request_right_paddle_down(&new_model);
         }
 
         timeNow = get_time();
