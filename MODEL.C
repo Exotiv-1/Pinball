@@ -68,14 +68,14 @@ void init_model(Model *model) {
     /*horizontal wall to the left of the left paddle */
     model->walls[5].x = 160;
     model->walls[5].y = 350;
-    model->walls[5].width = 107;
-    model->walls[5].height = 100;
+    model->walls[5].width = 101;
+    model->walls[5].height = 16;
 
     /*horizontal wall to the right of the right paddle*/
-    model->walls[6].x = 343;
+    model->walls[6].x = 349;
     model->walls[6].y = 350;
-    model->walls[6].width = 107;
-    model->walls[6].height = 100;
+    model->walls[6].width = 101;
+    model->walls[6].height = 16;
 
     /*rebound zone, top right corner of launch lane */
     model->walls[7].x = 470;
@@ -85,16 +85,16 @@ void init_model(Model *model) {
 
     /* bumper with 25 points */
     model->bumpers[0].x = 209;
-    model->bumpers[0].y = 200;
+    model->bumpers[0].y = 175;
     model->bumpers[0].value = 25;
 
     /* bumper with 50 points */
     model->bumpers[1].x = 369;
-    model->bumpers[1].y = 200;
+    model->bumpers[1].y = 175;
     model->bumpers[1].value = 50;
 
     /* bumper with 100 points */
     model->bumpers[2].x = 289;
-    model->bumpers[2].y = 100;
+    model->bumpers[2].y = 75;
     model->bumpers[2].value = 100;
 }
