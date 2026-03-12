@@ -63,6 +63,13 @@ void check_wall_collisions(Model *model) {
             model->ball.x = model->walls[2].x - BALL_WIDTH - 1; /* places ball opposite direction from wall so no longer overlapping */
             model->ball.y = model->walls[6].y - BALL_HEIGHT - 1;
 
+    /* rebound zone in the top right corner of launch lane (wall 7)*/
+    } else if (check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->walls[7].x, model->walls[7].y, model->walls[7].width, model->walls[7].height)) {
+            model->ball.vx = -10;
+            model->ball.vy = 0;
+            model->ball.x = model->walls[7].x - BALL_WIDTH - 1; /* places ball 1 pixel to the left of the triangle */
+            model->ball.y = 12; /* places it y = 12 so ball slides over wall 2 and 3*/
+
     /* top wall collision (wall 0)*/
     } else if (check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->walls[0].x, model->walls[0].y, model->walls[0].width, model->walls[0].height)) { 
             model->ball.vy = -model->ball.vy;
@@ -89,15 +96,23 @@ void check_wall_collisions(Model *model) {
             model->ball.x = model->walls[4].x - BALL_WIDTH - 1; /* places ball opposite direction from wall so no longer overlapping */
     
     /*horizontal wall to the left of the left paddle (wall 5)*/
-    } else if (check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->walls[5].x, model->walls[5].y, model->walls[5].width, model->walls[5].height)) {
+    } else if (model->ball.vy > 0 && check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->walls[5].x, model->walls[5].y, model->walls[5].width, model->walls[5].height)) {
+            /*
+            TODO: FIX the bug of the ball being stuck in a bouncing loop
+            
+            
             model->ball.vx = 5; /*pushes toward centre and up so the ball doesn't get stuck on wall*/
-            model->ball.vy = -5;
+            model->ball.vy = -model->ball.vy - 1;
             model->ball.y = model->walls[5].y - BALL_HEIGHT - 1;
 
     /*horizontal wall to the right of the right paddle (wall 6)*/
-    } else if (check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->walls[6].x, model->walls[6].y, model->walls[6].width, model->walls[6].height)) {
+    } else if (model->ball.vy > 0 && check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->walls[6].x, model->walls[6].y, model->walls[6].width, model->walls[6].height)) {
+            /*
+            TODO: FIX the bug of the ball being stuck in a bouncing loop
+
+            
             model->ball.vx = -5; /*pushes toward centre and up so the ball doesn't get stuck on wall*/
-            model->ball.vy = -5;
+            model->ball.vy = -model->ball.vy - 1;
             model->ball.y = model->walls[6].y - BALL_HEIGHT - 1;
     }
 }
@@ -180,51 +195,61 @@ void check_paddle_collisions(Model *model) {
     for (i = 0; i < 2; i++) {
         if (check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->paddles[i].x, model->paddles[i].y, PADDLE_WIDTH, PADDLE_HEIGHT)) {
 
-            /* vertical rebound */
-            if (model->paddles[i].current_slant == 0) {
-                model->ball.vy = -4;
-            } else if (model->paddles[i].current_slant == 1) {
-                model->ball.vy = -6;  
-            } else {
-                model->ball.vy = -8;
-            }
-            
-            /* horizontal rebound based on region */
-            /* left paddle */
-            if (i == 0) {
-                if (model->ball.x > model->paddles[i].x + (PADDLE_WIDTH / 2)) { /* left paddle's inner side (closer to centre of board)*/
-                    
-                    if (model->ball.vx < 0) {
-                        model->ball.vx = -model->ball.vx; /* push toward centre*/
-                    }
+            /* rebounds the ball only if it hit on the paddle top */
+            if ((model->ball.y + BALL_HEIGHT - model->ball.vy) <= model->paddles[i].y) {
 
-                } else { /* left paddle's outer region (closer to left wall)*/
-                    
-                    if (model->ball.vx > 0) {
-                        model->ball.vx = -model->ball.vx; /* push toward left wall*/
-                    }
-
+                /* vertical rebound */
+                if (model->paddles[i].current_slant == 0) {
+                    model->ball.vy = -4;
+                } else if (model->paddles[i].current_slant == 1) {
+                    model->ball.vy = -6;  
+                } else {
+                    model->ball.vy = -8;
                 }
-
-            } else { /* right paddle */
                 
-                if (model->ball.x < model->paddles[i].x + (PADDLE_WIDTH / 2)) { /* right paddle's inner side (closer to centre of board)*/
-                    
-                    if (model->ball.vx > 0) {
-                        model->ball.vx = -model->ball.vx; /* push toward centre*/
+                /* horizontal rebound based on region */
+                /* left paddle */
+                if (i == 0) {
+                    if (model->ball.x > model->paddles[i].x + (PADDLE_WIDTH / 2)) { /* left paddle's inner side (closer to centre of board)*/
+                        
+                        if (model->ball.vx < 0) {
+                            model->ball.vx = -model->ball.vx; /* push toward centre*/
+                        }
+
+                    } else { /* left paddle's outer region (closer to left wall)*/
+                        
+                        if (model->ball.vx > 0) {
+                            model->ball.vx = -model->ball.vx; /* push toward left wall*/
+                        }
+
                     }
 
-                } else { /* right paddle's outer region (closer to right wall)*/
+                } else { /* right paddle */
                     
-                    if (model->ball.vx < 0) {
-                        model->ball.vx = -model->ball.vx; /* push toward right wall*/
-                    }
+                    if (model->ball.x < model->paddles[i].x + (PADDLE_WIDTH / 2)) { /* right paddle's inner side (closer to centre of board)*/
+                        
+                        if (model->ball.vx > 0) {
+                            model->ball.vx = -model->ball.vx; /* push toward centre*/
+                        }
 
+                    } else { /* right paddle's outer region (closer to right wall)*/
+                        
+                        if (model->ball.vx < 0) {
+                            model->ball.vx = -model->ball.vx; /* push toward right wall*/
+                        }
+
+                    }
                 }
+
+                model->ball.y = model->paddles[i].y - BALL_HEIGHT - 1; /* places ball opposite direction from paddle so no longer overlapping */
+
+            } else {
+                /* it did not hit the top so it is a side hit, fall through the gap*/
+                model->ball.vx = -model->ball.vx;
             }
 
-            model->ball.y = model->paddles[i].y - BALL_HEIGHT - 1; /* places ball opposite direction from paddle so no longer overlapping */
         }
+
     }
 }
 
