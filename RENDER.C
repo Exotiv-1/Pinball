@@ -80,7 +80,16 @@ void render_bumper(const Bumper *bumper, UINT32 *base32, int is_lit) {
 }
 
 void render_wall(const Wall *wall, UINT32 *base32) {
-    plot_rectangle(base32, wall->y, wall->x, wall->height, wall->width);
+
+    /* draws the triangle in the top right of launch lane (wall 7)*/
+    if (wall->x == 470 && wall->y == 10) {
+        plot_triangle(base32, wall->y, wall->x + wall->width - 1, wall->width, wall->height, 3);
+
+    } else {
+        /* draw normal walls */
+        plot_rectangle(base32, wall->y, wall->x, wall->height, wall->width);
+    }
+
 }
 
 void render_score(UINT32 current_score, UINT8 *base8) {
