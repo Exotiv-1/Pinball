@@ -16,7 +16,11 @@ void move_ball(Ball *ball) {
 void apply_gravity(Ball *ball) {
     ball->vy += 1;
 
+    /* stops the ball from getting too fast */
     if (ball->vy > 8) {
         ball->vy = 8;
+    }
+    if (ball->vx > 25) {
+        ball->vx = 10;
     }
 }
