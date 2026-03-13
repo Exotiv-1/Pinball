@@ -121,9 +121,9 @@ void clear_region(UINT32 *base, int row, int col, UINT16 length, UINT16 width)
 
 */
 void plot_pixel(UINT8 *base, int row, int col) {
-if (col >= 0 && col < SCREEN_WIDTH && row >= 0 && row < SCREEN_HEIGHT){
-    *(base + row * 80 + (col >> 3)) |= 1 << (7 - (col & 7));
-}
+    if (col >= 0 && col < SCREEN_WIDTH && row >= 0 && row < SCREEN_HEIGHT){
+        *(base + (row << 6 ) + (row << 4)  + (col >> 3)) |= 1 << (7 - (col & 7));
+    }
 }
 
 /*----- Function: plot_horizontal_line -----
