@@ -139,6 +139,10 @@ void render_model(const Model *old_model, const Model *new_model, UINT32 *base32
     clear_region(base32, 10, 66, 8, 48);
 
     /* render all the new positions*/
+    /* renders the floors again since a chunk gets cleared when changing paddle slants */
+    render_wall(&new_model->walls[5], base32);
+    render_wall(&new_model->walls[6], base32);
+
     for (i = 0; i < NUM_BUMPERS; i++) {
         render_bumper(&new_model->bumpers[i], base32, new_model->bumpers[i].is_lit);
     }
