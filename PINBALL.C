@@ -59,8 +59,14 @@ int main() {
 
             if (key == 'a' || key == 'A') {
                 request_left_paddle_up(&new_model);
+                if (key == 'd' || key == 'D') {
+                    request_right_paddle_up(&new_model);
+                }
             } else if (key == 'd' || key == 'D') {
                 request_right_paddle_up(&new_model);
+                if (key == 'a' || key == 'A') {
+                    request_left_paddle_up(&new_model);
+                }
             } else if (key == ' ') { /* Space bar */
                 request_launch_ball(&new_model);
             } else if (key == 27) { /* Esc key */
