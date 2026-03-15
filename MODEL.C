@@ -87,14 +87,22 @@ void init_model(Model *model) {
     model->bumpers[0].x = 209;
     model->bumpers[0].y = 200;
     model->bumpers[0].value = 25;
+    model->bumpers[0].is_lit = 0;
+    model->bumpers[0].flash_timer = 0;
 
     /* bumper with 50 points */
     model->bumpers[1].x = 369;
     model->bumpers[1].y = 200;
     model->bumpers[1].value = 50;
+    model->bumpers[1].is_lit = 0;
+    model->bumpers[1].flash_timer = 0;
 
     /* bumper with 100 points */
     model->bumpers[2].x = 289;
     model->bumpers[2].y = 100;
     model->bumpers[2].value = 100;
+    model->bumpers[2].is_lit = 0;
+    model->bumpers[2].flash_timer = 0;
+
+
 }
