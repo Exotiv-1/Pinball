@@ -104,7 +104,7 @@ void check_wall_collisions(Model *model) {
             if (model->ball.vx <= 0) {
                 model->ball.vx += 1; 
             }
-            model->ball.vy = -model->ball.vy - 10;
+            model->ball.vy = -model->ball.vy - 5;
             model->ball.y = model->walls[5].y - BALL_HEIGHT - 1;
 
     /*horizontal wall to the right of the right paddle (wall 6)*/
@@ -116,7 +116,7 @@ void check_wall_collisions(Model *model) {
             if (model->ball.vx <= 0) {
                 model->ball.vx += 1; 
             }
-            model->ball.vy = -model->ball.vy - 10;
+            model->ball.vy = -model->ball.vy - 5;
             model->ball.y = model->walls[6].y - BALL_HEIGHT - 1;
     }
 }
@@ -169,17 +169,17 @@ void check_bumper_collisions(Model *model) {
                 model->ball.vx = -model->ball.vx;
 
                 if (dist_x > 0) {
-                    model->ball.x += overlap_x; /*push right since ball is to right*/
+                    model->ball.x += overlap_x + 1; /*push right since ball is to right*/
                 } else {
-                    model->ball.x -= overlap_x; /* push left since ball is to the left */
+                    model->ball.x -= overlap_x - 1; /* push left since ball is to the left */
                 }
             } else {
                 model->ball.vy = -model->ball.vy;
 
                 if (dist_y > 0) {
-                    model->ball.y += overlap_y; /*push down since ball is below*/
+                    model->ball.y += overlap_y + 1; /*push down since ball is below*/
                 } else {
-                    model->ball.y -= overlap_y; /* push up since ball is above */
+                    model->ball.y -= overlap_y - 1; /* push up since ball is above */
                 }
             }
         }

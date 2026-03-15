@@ -16,11 +16,46 @@ the main game loop.
 #include "INPUT.H"
 
 
+static UINT8 buffer[32255];
+
+
 /* 
 gets the current time from the Atari's built-in 70hz clock 
 Returns the current timer value as a UINT32
 */
 UINT32 get_time();
+
+/*
+Returns a 256-byte aligned UINT32 pointer in the given array.
+
+Parameters:
+    buffer - pointer to the start of the byte array
+
+Returns:
+    a UINT32 pointer to the first 256-byte aligned address in the buffer
+*/
+UINT32 *get_aligned_buffer(UINT8 *buffer);
+
+
+/*
+Returns a 256-byte aligned UINT32 pointer in the given array.
+
+Parameters:
+    buffer - pointer to the start of the byte array
+
+Returns:
+    a UINT32 pointer to the first 256-byte aligned address in the buffer
+*/
+UINT32 *get_aligned_buffer(UINT8 *buffer) {
+    UINT32 address = (UINT32)buffer;
+
+    if (address %  256 != 0) {
+        address += 256 - (address % 256);
+    }
+
+    return (UINT32 *)address;
+}
+
 
 UINT32 get_time() {
     long *timer = (long *)0x462;
@@ -34,43 +69,78 @@ UINT32 get_time() {
     return timeNow;
 }
 
-
 int main() {
-    Model old_model, new_model;
-    UINT32 *base32 = (UINT32 *)Physbase();
+
+    /* each buffer needs its own snapshot of the model. They need what was last drawn on it */
+    Model snapshot1; /* paired with front buffer */
+    Model snapshot2; /* paired with the back buffer */
+
+    UINT32 *original_buffer;  /* original frame buffer that gets restored on quit */
+    UINT32 *front_buffer;     /* the buffer currently being displayed */
+    UINT32 *back_buffer;      /* the buffer currently being render to */
+    UINT32 *swap_buffer;      /* used for swaping buffers */
+
+
+    Model *front_buffer_snap;  /* points to the snapshot paired with the front buffer */
+    Model *back_buffer_snap;   /* points to the snapshot paired with the back buffer */
+    Model *swap_buffer_snap;   /* holds one snapshot during the swap */
+
+    Model model;
     UINT32 timeThen, timeNow, timeElapsed;
     int quit;
 
-    /* initalize tthe model */
-    init_model(&new_model);
-    old_model = new_model; /* save inital state */
+    /* inital setup */
+    original_buffer = (UINT32 *)Physbase();
+    front_buffer = original_buffer;
+    back_buffer = get_aligned_buffer(buffer);
 
-    render_background(&new_model, base32); /* renders the walls are score text */
-    render_model(&old_model, &new_model, base32); /* renders the inital positions*/
+    /* initalize the model */
+    init_model(&model);
+
+    snapshot1 = model;
+    snapshot2 = model;
+    front_buffer_snap = &snapshot1;
+    back_buffer_snap = &snapshot2;
+
+    /* both buffers need the background drawn before flipping */
+    render_background(&model, front_buffer); /* renders the walls are score text */
+    render_model(front_buffer_snap, &model, front_buffer); /* renders the inital positions*/
+    *front_buffer_snap = model;
+
+    render_background(&model, back_buffer); 
+    render_model(back_buffer_snap, &model, back_buffer); 
+    *back_buffer_snap = model;
 
     quit = 0; /* sets quit = false*/
 
     timeThen = get_time(); /* inital time */
 
+    /* main game loop */
     while (!quit) {
 
         if (has_input()) {
             char key = get_input();
 
             if (key == 'a' || key == 'A') {
-                request_left_paddle_up(&new_model);
+                request_left_paddle_up(&model);
+                if (key == 'd' || key == 'D') {
+                    request_right_paddle_up(&model);
+                }
             } else if (key == 'd' || key == 'D') {
-                request_right_paddle_up(&new_model);
+                request_right_paddle_up(&model);
+                if (key == 'a' || key == 'A') {
+                    request_left_paddle_up(&model);
+                }
             } else if (key == ' ') { /* Space bar */
-                request_launch_ball(&new_model);
+                request_launch_ball(&model);
             } else if (key == 27) { /* Esc key */
-                request_quit(&new_model); /* sets the game_over to 2*/
+                request_quit(&model); /* sets the game_over to 2*/
+            } else {
+                request_left_paddle_down(&model);
+                request_right_paddle_down(&model);
             }
 
             /*TODO: FIX THE PADDLE SLANT NOT GOING DOWN WHEN KEY RELEASED*/
-        } else {
-            request_left_paddle_down(&new_model);
-            request_right_paddle_down(&new_model);
         }
 
         timeNow = get_time();
@@ -79,24 +149,38 @@ int main() {
         /* check if the clock ticked */
         if (timeElapsed > 0) {
 
-            old_model = new_model; /* save the previous state before changing */
+            process_synch_events(&model);
+            process_cond_events(&model);
 
-            process_synch_events(&new_model);
+            render_model(back_buffer_snap, &model, back_buffer);
+            *back_buffer_snap = model;
 
-            process_cond_events(&new_model);
+            Setscreen(-1, back_buffer, -1);
+            Vsync();
 
-            render_model(&old_model, &new_model, base32);
+            /* swap buffers */
+            swap_buffer = front_buffer;
+            front_buffer = back_buffer;
+            back_buffer = swap_buffer;
+
+            /* swap snapshots so they are paired with the correct buffer */
+            swap_buffer_snap = front_buffer_snap;
+            front_buffer_snap = back_buffer_snap;
+            back_buffer_snap = swap_buffer_snap;
 
             timeThen = timeNow;
         }
 
-        if (new_model.game_over == 1 || new_model.game_over == 2) {
+        if (model.game_over == 1 || model.game_over == 2) {
             quit = 1;
         }
 
     }
 
 
+
+    /* restore the original buffer */
+    Setscreen(-1, original_buffer, -1);
 
     return 0;
 }
