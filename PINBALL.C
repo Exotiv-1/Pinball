@@ -7,6 +7,7 @@ the main game loop.
 
 */
 
+#include <stdio.h>
 #include <osbind.h>
 #include "TYPES.H"
 #include "MODEL.H"
@@ -17,6 +18,9 @@ the main game loop.
 
 
 static UINT8 buffer[32255];
+
+
+void disable_cursor();
 
 
 /* 
@@ -56,7 +60,10 @@ UINT32 *get_aligned_buffer(UINT8 *buffer) {
     return (UINT32 *)address;
 }
 
-
+/* 
+gets the current time from the Atari's built-in 70hz clock 
+Returns the current timer value as a UINT32
+*/
 UINT32 get_time() {
     long *timer = (long *)0x462;
     UINT32 timeNow;
@@ -88,7 +95,9 @@ int main() {
     Model model;
     UINT32 timeThen, timeNow, timeElapsed;
     int quit;
-
+    
+    disable_cursor();
+    
     /* inital setup */
     original_buffer = (UINT32 *)Physbase();
     front_buffer = original_buffer;
@@ -183,4 +192,11 @@ int main() {
     Setscreen(-1, original_buffer, -1);
 
     return 0;
+}
+
+
+void disable_cursor()
+{
+    printf("\033f");
+    fflush(stdout);
 }
