@@ -16,7 +16,7 @@ the main game loop.
 #include "raster.h"
 #include "INPUT.H"
 
-
+/* worst case: 255 byte shift is needed. Adding extra 255 byte wiggle room accounts for the shift */
 static UINT8 buffer[32255];
 
 
