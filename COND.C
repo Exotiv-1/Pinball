@@ -104,8 +104,16 @@ void check_wall_collisions(Model *model) {
             if (model->ball.vx <= 0) {
                 model->ball.vx += 1; 
             }
-            model->ball.vy = -model->ball.vy - 5;
-            model->ball.y = model->walls[5].y - BALL_HEIGHT - 1;
+
+            /* in case the ball gets stuck bouncing up and down on the floor */
+            if (model->ball.vx == 0 && model->ball.vy <= 2) {
+                model->ball.vx = 4;   /* push to the right */
+                model->ball.vy = -10;
+            } else {
+                model->ball.vy = -model->ball.vy - 3;
+            }
+
+            model->ball.y = model->walls[5].y - BALL_HEIGHT - 1;  /* sets the ball away from the floor so they are not overlapping*/
 
     /*horizontal wall to the right of the right paddle (wall 6)*/
     } else if (check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->walls[6].x, model->walls[6].y, model->walls[6].width, model->walls[6].height)) {
@@ -116,8 +124,16 @@ void check_wall_collisions(Model *model) {
             if (model->ball.vx <= 0) {
                 model->ball.vx += 1; 
             }
-            model->ball.vy = -model->ball.vy - 5;
-            model->ball.y = model->walls[6].y - BALL_HEIGHT - 1;
+
+            /* in case the ball gets stuck bouncing up and down on the floor */
+            if (model->ball.vx == 0 && model->ball.vy <= 2) {
+                model->ball.vx = -4;   /* push to the left */
+                model->ball.vy = -10;
+            } else {
+                model->ball.vy = -model->ball.vy - 3;
+            }
+
+            model->ball.y = model->walls[6].y - BALL_HEIGHT - 1;  /* sets the ball away from the floor so they are not overlapping*/
     }
 }
 
@@ -199,8 +215,8 @@ void check_paddle_collisions(Model *model) {
     for (i = 0; i < 2; i++) {
         if (check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->paddles[i].x, model->paddles[i].y, PADDLE_WIDTH, PADDLE_HEIGHT)) {
 
-            /* rebounds the ball only if it hit on the paddle top */
-            if ((model->ball.y + BALL_HEIGHT - model->ball.vy) <= model->paddles[i].y + 5) {
+            /* rebounds the ball only if the bottom of the ball hit on the paddle top */
+            if ((model->ball.y + BALL_HEIGHT - model->ball.vy) <= model->paddles[i].y) {
 
                 /* vertical rebound */
                 if (model->paddles[i].current_slant == 0) {

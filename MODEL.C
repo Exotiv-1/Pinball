@@ -22,14 +22,14 @@ void init_model(Model *model) {
     model->ball.vx = 0;
     model->ball.vy = 0;
 
-    /*left paddle (right edge is at 293)*/
-    model->paddles[0].x = 261;
+    /*left paddle (right edge is at 290)*/
+    model->paddles[0].x = 258;
     model->paddles[0].y = 350;
     model->paddles[0].current_slant = 0;
     model->paddles[0].is_rising = 0;
 
-    /*right paddle (left edge is at 317, this gives a 24 pixel gap)*/
-    model->paddles[1].x = 317;
+    /*right paddle (left edge is at 320, this gives a 30 pixel gap)*/
+    model->paddles[1].x = 320;
     model->paddles[1].y = 350;
     model->paddles[1].current_slant = 0;
     model->paddles[1].is_rising = 0;
@@ -68,13 +68,13 @@ void init_model(Model *model) {
     /*horizontal wall to the left of the left paddle */
     model->walls[5].x = 160;
     model->walls[5].y = 350;
-    model->walls[5].width = 101;
+    model->walls[5].width = 98;
     model->walls[5].height = 16;
 
     /*horizontal wall to the right of the right paddle*/
-    model->walls[6].x = 349;
+    model->walls[6].x = 352;
     model->walls[6].y = 350;
-    model->walls[6].width = 101;
+    model->walls[6].width = 98;
     model->walls[6].height = 16;
 
     /*rebound zone, top right corner of launch lane */
