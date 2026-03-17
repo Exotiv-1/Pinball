@@ -21,25 +21,43 @@ static UINT8 buffer[32255];
 
 
 void disable_cursor();
-
-
-/* 
-gets the current time from the Atari's built-in 70hz clock 
-Returns the current timer value as a UINT32
-*/
 UINT32 get_time();
+UINT32 *get_aligned_buffer(UINT8 *buffer);
+void process_keyboard_input(Model *model);
+
 
 /*
-Returns a 256-byte aligned UINT32 pointer in the given array.
-
-Parameters:
-    buffer - pointer to the start of the byte array
-
-Returns:
-    a UINT32 pointer to the first 256-byte aligned address in the buffer
+Processess all asynch keyboard inputs from the user
 */
-UINT32 *get_aligned_buffer(UINT8 *buffer);
+void process_keyboard_input(Model *model) {
+    char key;
 
+    if (has_input()) {
+        key = get_input();
+
+        if (key == 'a' || key == 'A') {
+            request_left_paddle_up(model);
+            if (key == 'd' || key == 'D') {    /* allows both paddles to rise */
+                request_right_paddle_up(model);
+            }
+        } else if (key == 'd' || key == 'D') {
+            request_right_paddle_up(model);
+            if (key == 'a' || key == 'A') {    /* allows both paddles to rise */
+                request_left_paddle_up(model);
+            }
+        } else if (key == ' ') { /* Space bar */
+            request_launch_ball(model);
+        } else if (key == 27) { /* Esc key */
+            request_quit(model); /* sets the game_over to 2*/
+        } else {
+            request_left_paddle_down(model);
+            request_right_paddle_down(model);
+        }
+
+        /*TODO: FIX THE PADDLE SLANT NOT GOING DOWN WHEN KEY RELEASED*/
+    }
+
+}
 
 /*
 Returns a 256-byte aligned UINT32 pointer in the given array.
@@ -62,7 +80,9 @@ UINT32 *get_aligned_buffer(UINT8 *buffer) {
 
 /* 
 gets the current time from the Atari's built-in 70hz clock 
-Returns the current timer value as a UINT32
+    
+Returns: 
+    the current timer value as a UINT32
 */
 UINT32 get_time() {
     long *timer = (long *)0x462;
@@ -87,7 +107,6 @@ int main() {
     UINT32 *back_buffer;      /* the buffer currently being render to */
     UINT32 *swap_buffer;      /* used for swaping buffers */
 
-
     Model *front_buffer_snap;  /* points to the snapshot paired with the front buffer */
     Model *back_buffer_snap;   /* points to the snapshot paired with the back buffer */
     Model *swap_buffer_snap;   /* holds one snapshot during the swap */
@@ -96,16 +115,15 @@ int main() {
     UINT32 timeThen, timeNow, timeElapsed;
     int quit;
     
-    disable_cursor();
+    disable_cursor(); /* hides blinking cursor */
     
-    /* inital setup */
+    /* initalize buffers  */
     original_buffer = (UINT32 *)Physbase();
     front_buffer = original_buffer;
     back_buffer = get_aligned_buffer(buffer);
 
-    /* initalize the model */
+    /* initalize the model and snapshots */
     init_model(&model);
-
     snapshot1 = model;
     snapshot2 = model;
     front_buffer_snap = &snapshot1;
@@ -127,30 +145,7 @@ int main() {
     /* main game loop */
     while (!quit) {
 
-        if (has_input()) {
-            char key = get_input();
-
-            if (key == 'a' || key == 'A') {
-                request_left_paddle_up(&model);
-                if (key == 'd' || key == 'D') {
-                    request_right_paddle_up(&model);
-                }
-            } else if (key == 'd' || key == 'D') {
-                request_right_paddle_up(&model);
-                if (key == 'a' || key == 'A') {
-                    request_left_paddle_up(&model);
-                }
-            } else if (key == ' ') { /* Space bar */
-                request_launch_ball(&model);
-            } else if (key == 27) { /* Esc key */
-                request_quit(&model); /* sets the game_over to 2*/
-            } else {
-                request_left_paddle_down(&model);
-                request_right_paddle_down(&model);
-            }
-
-            /*TODO: FIX THE PADDLE SLANT NOT GOING DOWN WHEN KEY RELEASED*/
-        }
+        process_keyboard_input(&model);
 
         timeNow = get_time();
         timeElapsed = timeNow - timeThen;
@@ -185,8 +180,6 @@ int main() {
         }
 
     }
-
-
 
     /* restore the original buffer */
     Setscreen(-1, original_buffer, -1);
