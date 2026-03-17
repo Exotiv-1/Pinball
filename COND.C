@@ -110,7 +110,7 @@ void check_wall_collisions(Model *model) {
                 model->ball.vx = 4;   /* push to the right */
                 model->ball.vy = -10;
             } else {
-                model->ball.vy = -model->ball.vy - 5;
+                model->ball.vy = -model->ball.vy - 3;
             }
 
             model->ball.y = model->walls[5].y - BALL_HEIGHT - 1;  /* sets the ball away from the floor so they are not overlapping*/
@@ -130,7 +130,7 @@ void check_wall_collisions(Model *model) {
                 model->ball.vx = -4;   /* push to the left */
                 model->ball.vy = -10;
             } else {
-                model->ball.vy = -model->ball.vy - 5;
+                model->ball.vy = -model->ball.vy - 3;
             }
 
             model->ball.y = model->walls[6].y - BALL_HEIGHT - 1;  /* sets the ball away from the floor so they are not overlapping*/
@@ -216,7 +216,7 @@ void check_paddle_collisions(Model *model) {
         if (check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->paddles[i].x, model->paddles[i].y, PADDLE_WIDTH, PADDLE_HEIGHT)) {
 
             /* rebounds the ball only if the bottom of the ball hit on the paddle top */
-            if ((model->ball.y + BALL_HEIGHT - model->ball.vy) <= model->paddles[i].y + 5) {
+            if ((model->ball.y + BALL_HEIGHT - model->ball.vy) <= model->paddles[i].y) {
 
                 /* vertical rebound */
                 if (model->paddles[i].current_slant == 0) {
