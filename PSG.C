@@ -89,3 +89,86 @@ void set_tone(int channel, int tuning) {
 }
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/*
+Purpose: 
+    Turns the given channel's tone and/or noise signals on or off.
+Input:   
+    channel  - The target PSG channel (0 = A, 1 = B, 2 = C).
+    tone_on  - Boolean flag for tone (0 = off, 1 = on).
+    noise_on - Boolean flag for noise (0 = off, 1 = on).
+
+Output:  None.
+
+Assumptions/Limitations: 
+    Inputs must be validated; out-of-range requests are ignored.
+ */
+void enable_channel(int channel, int tone_on, int noise_on) {
+    if ((channel >= 0 && channel <= 2) && (tone_on == 0 || tone_on == 1) && (noise_on == 0 || noise_on == 1)) {
+
+        UINT8 settings = read_psg(7); /* read the current mixer state */
+    
+        /* for mixer 0 means on and 1 is off */
+        if (tone_on) {
+            settings &= ~(1 << channel); /* clear the bit to turn on */
+        } else {
+            settings |= (1 << channel);  /* set the bit to turn off */
+        }
+
+        /* noise bits are 3 bits to the left of tone bits */
+        if (noise_on) {
+            settings &= ~(1 << (channel + 3)); /* clear the specific bit to turn on */
+        } else {
+            settings |= (1 << (channel + 3));  /* set the specific bit to turn off */
+        }
+
+        write_psg(7, settings);
+    
+    }
+}
+
