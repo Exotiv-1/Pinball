@@ -131,6 +131,6 @@ Output:  None.
 Assumptions/Limitations: 
     Inputs must be validated; out-of-range requests are ignored.
  */
-void set_envelope(int shape, unsigned int sustain);
+void set_envelope(int shape, UINT16 sustain);
 
-#endif /* PSG_H */
+#endif 
