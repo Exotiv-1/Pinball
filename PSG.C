@@ -43,8 +43,67 @@ void write_psg(int reg, UINT8 val) {
 
 }
 
+/* Assumptions/Limitations: 
+    Inputs must be validated; out-of-range requests are ignored.
+*/
+void set_volume(int channel, int volume){
+    long old_ssp = Super(0);
+    int reg;
 
+    if (volume < 0) {
+        volume = 0;
+    }
+    if (volume > 15) {
+        volume = 15;
+    }
 
+    if (channel == 0){
+        reg = 8;    /* Channel A */
+    }
+    else if (channel == 0){
+        reg = 9;    /* Channel B */
+    }
+    else if (channel == 0){
+        reg = 10;   /* Channel C */
+    }
+    else {
+        return; /* Invalid Channel */
+    }
+
+    *psg_reg_select = channel;
+	*psg_reg_write  = volume;
+
+    Super(old_ssp);
+}
+
+/*
+Purpose: 
+    Silences all PSG sound production.
+Input:   None.
+
+Output:  None.
+
+Assumptions/Limitations: 
+    Resets volume and disables tone/noise for all channels.
+ */
+void stop_sound() {
+    long old_ssp = Super(0);
+
+    *psg_reg_select = 8;
+    *psg_reg_write = 0;
+
+    *psg_reg_select = 9;
+    *psg_reg_write = 0;
+
+    *psg_reg_select = 10;
+    *psg_reg_write = 0;
+
+    *psg_reg_select = 7;
+    *psg_reg_write = 0x3F;
+
+    Super(old_ssp);
+
+}
 
 
 
