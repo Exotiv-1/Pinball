@@ -80,56 +80,16 @@ void set_tone(int channel, int tuning) {
 
         int reg = channel * 2; /* each channel uses 2 registers for tone. (eg. A uses 0 and 1)*/
 
-        int corase_tone = (tuning >> 8) & 0xF; /* get the top 4 bits */
-        int fine_tone = tuning & 0xFF;  /* mask to get the bottom 8 bits */
+        int corase_tone = (tuning >> 8) & 0xF; /* get the high 4 bits */
+        int fine_tone = tuning & 0xFF;  /* mask to get the low 8 bits */
 
         write_psg(reg, fine_tone);
         write_psg(reg + 1, corase_tone);
     }
 }
 
-/**
- * Purpose: Loads the noise register with the given tuning.
- * Input:   tuning - The tuning value for the noise generator.
- * Output:  None.
- * Assumptions/Limitations: Inputs must be validated; out-of-range requests 
- * are ignored. Requires envelope generator usage.
- */
-void set_noise(int tuning) {
-    
-    if (tuning < 0){
-        tuning = 0;
-    }
-    if (tuning > 31) {
-        tuning = 31;
-    }
 
-    write_psg(6, tuning);
-}
 
-/**
- * Purpose: Loads the PSG envelope control registers with the given shape 
- * and sustain duration.
- * Input:   shape   - The envelope shape to apply.
- * sustain - The 16-bit sustain duration.
- * Output:  None.
- * Assumptions/Limitations: Inputs must be validated; out-of-range requests 
- * are ignored.
- */
-void set_envelope(int shape, unsigned int sustain){
-    
-    if ((shape >= 0 && shape <= 15) && (sustain >= 0 && sustain <= 65535))
-    {
-        int coarse = (sustain >> 8) & 0xFF; /* 8 high bits */
-        int fine = sustain & 0xFF;          /* 8 low bits */
-
-        write_psg(0xB, fine); /* envelope frquency */
-        write_psg(0xC, coarse);
-
-        write_psg(0xD, shape); /* envelope shape */
-    
-    }
-}
 
 
 
@@ -217,4 +177,53 @@ void enable_channel(int channel, int tone_on, int noise_on) {
     
     }
 }
+
+/*
+Purpose: 
+    Loads the noise register with the given tuning.
+
+Input:   
+    tuning - The tuning value for the noise generator.
+
+Output:  None.
+
+Assumptions/Limitations: 
+    Inputs must be validated; out-of-range requests are ignored. Requires envelope generator usage.
+ */
+void set_noise(int tuning) {
+    
+    /* noise is 5 bit value and all channels share the same register */
+    if (tuning >= 0 && tuning <= 31) {
+        write_psg(6, tuning);
+    }
+}
+
+
+/*
+Purpose: 
+    Loads the PSG envelope control registers with the given shape and sustain duration.
+Input:   
+    shape   - The envelope shape to apply.
+    sustain - The 16-bit sustain duration.
+
+Output:  None.
+
+Assumptions/Limitations: 
+    Inputs must be validated; out-of-range requests are ignored.
+ */
+void set_envelope(int shape, UINT16 sustain) {
+    
+    if ((shape >= 0 && shape <= 15) && (sustain <= 65535)) {
+
+        int coarse = (sustain >> 8) & 0xFF; /* 8 high bits */
+        int fine = sustain & 0xFF;          /* 8 low bits */
+
+        write_psg(11, fine); /* envelope frequency */
+        write_psg(12, coarse);
+
+        write_psg(13, shape); /* envelope shape */
+    
+    }
+}
+
 
