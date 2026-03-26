@@ -18,6 +18,16 @@ t_rast: t_rast.o raster.o font.o
 t_input: t_input.o input.o
 	cc68x -g t_input.o input.o -o t_input.tos
 
+# PSG Test Driver
+t_psg: t_psg.o psg.o
+	cc68x -g t_psg.o psg.o -o t_psg.tos
+
+t_psg.o: t_psg.c psg.h
+	cc68x -g -c t_psg.c
+
+psg.o: psg.c psg.h types.h
+	cc68x -g -c psg.c
+
 t_input.o: t_input.c input.h
 	cc68x -g -c t_input.c
 
