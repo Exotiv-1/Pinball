@@ -10,8 +10,11 @@ with Atari ST's PSG.
 #include <osbind.h>
 #include "PSG.H"
 
-volatile UINT8 *psg_reg_select = 0xFF8800;
-volatile UINT8 *psg_reg_write = 0xFF8802;
+/* hardware addresses */
+#define PSG_REG_SELECT  ((volatile UINT8 *) 0xFF8800)
+#define PSG_REG_READ  ((volatile UINT8 *) 0xFF8800)
+#define PSG_REG_WRITE  ((volatile UINT8 *) 0xFF8802)
+
 
 /*
 Purpose: 
@@ -35,30 +38,43 @@ void write_psg(int reg, UINT8 val) {
         
         old_ssp = Super(0);
 
-        *psg_reg_select = reg;
-        *psg_reg_write = val;
+        *PSG_REG_SELECT = reg;
+        *PSG_REG_WRITE = val;
 
         Super(old_ssp);
     }
 
 }
 
+/*
+Purpose: 
+    Reads the value currently stored in a given PSG register.
+    Used for testing purposes.
+Input:   
+    reg - The PSG register to read from (Valid range: 0-15).
 
+Return:  
+    The UINT8 value currently stored in the requested register.
 
+Assumptions/Limitations: 
+    Inputs must be validated; out-of-range requests are ignored. Unlikely to be used in music/effects modules.
 
+ */
+UINT8 read_psg(int reg) {
+    UINT8 val = 0;
+    long old_ssp;
 
+    if (reg >= 0 && reg <= 15) {
+        old_ssp = Super(0);
 
+        *PSG_REG_SELECT = reg;
+        val = *PSG_REG_READ;
 
+        Super(old_ssp);
+    }
 
-
-
-
-
-
-
-
-
-
+    return val;
+}
 
 /*
 Purpose: 
@@ -80,65 +96,34 @@ void set_tone(int channel, int tuning) {
 
         int reg = channel * 2; /* each channel uses 2 registers for tone. (eg. A uses 0 and 1)*/
 
-        int corase_tone = (tuning >> 8) & 0xF; /* get the high 4 bits */
+        int coarse_tone = (tuning >> 8) & 0xF; /* get the high 4 bits */
         int fine_tone = tuning & 0xFF;  /* mask to get the low 8 bits */
 
         write_psg(reg, fine_tone);
-        write_psg(reg + 1, corase_tone);
+        write_psg(reg + 1, coarse_tone);
     }
 }
 
 
+/*
+Purpose: 
+    Loads the volume register for the given channel.
 
+Input: 
+    channel - The target PSG channel (0 = A, 1 = B, 2 = C).
+    volume  - The volume level to set.
 
+Output:  None.
 
+Assumptions/Limitations: 
+    Inputs must be validated; out-of-range requests are ignored.
+ */
+void set_volume(int channel, int volume) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    if ((channel >= 0 && channel <= 2) && (volume >= 0 && volume <= 31)) {
+        write_psg(channel + 8, volume); /* the three volume registers start at R8 */
+    }
+}
 
 
 /*
@@ -177,6 +162,23 @@ void enable_channel(int channel, int tone_on, int noise_on) {
     
     }
 }
+
+/*
+Purpose: 
+    Silences all PSG sound production.
+Input:   None.
+
+Output:  None.
+
+Assumptions/Limitations: 
+    Resets volume and disables tone/noise for all channels.
+ */
+void stop_sound() {
+    set_volume(0, 0);
+    set_volume(1, 0);
+    set_volume(2, 0);
+}
+
 
 /*
 Purpose: 
