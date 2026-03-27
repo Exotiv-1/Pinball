@@ -1,0 +1,18 @@
+#include "EFFECTS.H"
+#include "PSG.H"
+
+/*from the game spcification*/
+/* Purpose: Plays "Womp womp" sound (Asynchronous/Condition-based) */
+void play_ball_drain_effect(){
+
+}
+
+/* Purpose: Plays high-pitched ping (Condition-based: Bumper Hit) */
+void play_score_ping_effect(){
+
+}     
+
+/* Purpose: Plays "Wooosh" sound (Asynchronous: Key Pressed) */
+void play_paddle_raise_effect(){
+
+}                   
