@@ -15,6 +15,8 @@ the main game loop.
 #include "RENDER.H"
 #include "raster.h"
 #include "INPUT.H"
+#include "MUSIC.H"
+#include "PSG.H"
 
 /* worst case: 255 byte shift is needed. Adding extra 255 byte wiggle room accounts for the shift */
 static UINT8 buffer[32255];
@@ -139,6 +141,8 @@ int main() {
     *back_buffer_snap = model;
 
     quit = 0; /* sets quit = false*/
+    
+    start_music();
 
     timeThen = get_time(); /* inital time */
 
@@ -172,6 +176,8 @@ int main() {
             front_buffer_snap = back_buffer_snap;
             back_buffer_snap = swap_buffer_snap;
 
+            update_music(timeElapsed);
+
             timeThen = timeNow;
         }
 
@@ -183,7 +189,7 @@ int main() {
 
     /* restore the original buffer */
     Setscreen(-1, original_buffer, -1);
-
+    stop_sound();
     return 0;
 }
 
