@@ -35,7 +35,7 @@ The values are found in the YM2149 manual section "6. Applications for Music".
 #define F2S     0x4B9   /*F#*/
 #define G2      0x475
 #define G2S     0x435   /*G#*/
-#define A2      0x379
+#define A2      0x3F9
 #define A2S     0x3C0   /*A#*/
 #define B2      0x38A
 
