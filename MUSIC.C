@@ -10,25 +10,61 @@ Implements the music functions for playing background music.
 #include "NOTES.H"
 #include "PSG.H"
 
-#define NUM_NOTES 8
+#define NUM_NOTES   56
 
 /* assuming 120 BMP */
-#define WHOLE       140
-#define HALF        70
-#define QUARTER     35
-#define EIGHT       17
-#define SIXTEENTH   8
+#define WHOLE       104
+#define HALF        52
+#define QUARTER     26
+#define EIGHTH      13
+#define SIXTEENTH   6
+#define REST        0  /* used to silence a channel */
 
-static const Note song[NUM_NOTES] = {
-    {C3, HALF},
-    {D3, HALF},
-    {E3, HALF},
-    {F3, HALF},
-    {G3, HALF},
-    {A3, HALF},
-    {B3, HALF},
-    {C4, HALF}
+static const Note track1[NUM_NOTES] = {
+    /* bar 1 */
+    {A3, EIGHTH}, {A3, EIGHTH}, {A3, EIGHTH}, {A3, EIGHTH}, {A3, EIGHTH}, {C4, EIGHTH}, {C4, EIGHTH}, {B4, EIGHTH},
 
+    /* bar 2 */
+    {G3, EIGHTH}, {G3, EIGHTH}, {G3, EIGHTH}, {G3, EIGHTH}, {G3, EIGHTH}, {G3, EIGHTH}, {G3, EIGHTH}, {G3, EIGHTH}, 
+
+    /* bar 3 */
+    {F3, EIGHTH}, {F3, EIGHTH}, {F3, EIGHTH}, {F3, EIGHTH}, {F3, EIGHTH}, {A4, EIGHTH}, {A4, EIGHTH}, {B4, EIGHTH},
+
+    /* bar 4 */
+    {REST, EIGHTH}, {G3, EIGHTH}, {G3, EIGHTH}, {REST, EIGHTH}, {G3, EIGHTH}, {G3, EIGHTH}, {REST, EIGHTH}, {B4, EIGHTH},
+
+    /* bar 5 */
+    {REST, EIGHTH}, {A3, EIGHTH}, {A3, EIGHTH}, {REST, EIGHTH}, {A3, EIGHTH}, {A3, EIGHTH}, {REST, EIGHTH}, {A3, EIGHTH},
+
+    /* bar 6 */
+    {REST, EIGHTH}, {A3, EIGHTH}, {REST, EIGHTH}, {A3, EIGHTH}, {A3, EIGHTH}, {A3, EIGHTH}, {REST, EIGHTH}, {A3, EIGHTH},
+
+    /* bar 7 */
+    {A4, EIGHTH}, {A3, EIGHTH}, {A3, EIGHTH}, {A4, EIGHTH}, {A3, EIGHTH}, {A3, EIGHTH}, {A4, EIGHTH}, {A3, EIGHTH}
+
+};
+
+static const Note track2[NUM_NOTES] = {
+    /* bar 1 */
+    {C4, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {E4, EIGHTH}, {E4, EIGHTH}, {D4, EIGHTH},
+
+    /* bar 2 */
+    {B4, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, 
+
+    /* bar 3 */
+    {A4, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {C4, EIGHTH}, {C4, EIGHTH}, {D4, EIGHTH},
+
+    /* bar 4 */
+    {G4, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {G4, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {G4, EIGHTH}, {D4, EIGHTH},
+
+    /* bar 5 */
+    {E4, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {A4, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {A4, EIGHTH}, {REST, EIGHTH},
+
+    /* bar 6 */
+    {A4, EIGHTH}, {REST, EIGHTH}, {A4, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {A4, EIGHTH}, {REST, EIGHTH},
+
+    /* bar 7 */
+    {E4, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {E4, EIGHTH}, {REST, EIGHTH}
 };
 
 /* track the current state of the song */
@@ -36,18 +72,33 @@ static int current_note_index = 0;
 static int ticks_remaining = 0;
 
 
-/* Purpose: Starts playback of the 4-note loop */
+/* Purpose: Starts playback of the two channel loop */
 void start_music() {
     /* reset state to the start of the song */
     current_note_index = 0;
-    ticks_remaining = song[0].duration;
+    ticks_remaining = track1[0].duration;
 
-    /* set channel A volume and enable the tone */
-    set_volume(0, 13);
+    /* enable tone on both channels A and B */
     enable_channel(0, 1, 0);
+    enable_channel(1, 1, 0);
 
-    /* play the first note */
-    set_tone(0, song[0].pitch);
+
+    if (track1[0].pitch == REST) {
+        set_volume(0, 0);
+    } else {
+        /* play the first note */
+        set_volume(0, 13);
+        set_tone(0, track1[0].pitch);
+    }
+
+    if (track2[0].pitch == REST) {
+        set_volume(1, 0);
+    } else {
+        /* play the first note for the other track */
+        set_volume(1, 13);
+        set_tone(1, track2[0].pitch);
+    }
+
 
 }   
 
@@ -62,10 +113,25 @@ void update_music(UINT32 time_elapsed) {
         /* advance to next note in array */
         current_note_index = (current_note_index + 1) % NUM_NOTES;
 
-        set_tone(0, song[current_note_index].pitch);
+        if (track1[0].pitch == REST) {
+            set_volume(0, 0);
+        } else {
+            /* play the first note */
+            set_volume(0, 13);
+            set_tone(0, track1[current_note_index].pitch);
+        }
+
+        if (track2[0].pitch == REST) {
+            set_volume(1, 0);
+
+        } else {
+            /* play the first note for the other track */
+            set_volume(1, 13);
+            set_tone(1, track2[current_note_index].pitch);
+        }
 
         /* using += instead of = to carry over any negative remainder from prev countdown */
-        ticks_remaining += song[current_note_index].duration;
+        ticks_remaining += track1[current_note_index].duration;
     }
 
 
