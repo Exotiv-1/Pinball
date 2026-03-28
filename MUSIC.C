@@ -12,6 +12,7 @@ Implements the music functions for playing background music.
 
 #define NUM_NOTES 8
 
+/* assuming 120 BMP */
 #define WHOLE       140
 #define HALF        70
 #define QUARTER     35
