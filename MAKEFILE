@@ -22,6 +22,13 @@ t_input: t_input.o input.o
 t_psg: t_psg.o psg.o
 	cc68x -g t_psg.o psg.o -o t_psg.tos
 
+# Music Test Driver
+t_music: t_music.o music.o psg.o
+	cc68x -g t_music.o music.o psg.o -o t_music.tos
+
+t_music.o: t_music.c music.h psg.h 
+	cc68x -g -c t_music.c
+
 t_psg.o: t_psg.c psg.h
 	cc68x -g -c t_psg.c
 
