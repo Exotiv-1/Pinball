@@ -15,7 +15,7 @@ typedef struct {
     UINT16 duration; 
 } Note;
 
-/* Purpose: Starts playback of the 4-note loop */
+/* Purpose: Starts playback of the two channel loop */
 void start_music();                                 
 
 /* Purpose: Checks the 70Hz clock to see if it's time for the next note */

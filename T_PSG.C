@@ -3,6 +3,12 @@ File Name: T_PSG.C
 Team Members: Abdul Mohammad, Paras Pundir, Thomas Gochnia
 
 Test driver to verify the PSG sound library.
+============================ Compiling Steps =========================
+1. Place all files somewhere in Steem 'D:' 
+2. In Gulam, swap to the directory where the files are placed
+3. Type: make t_psg
+4. To run, type t_psg.tos
+7. Type: make clean to remove old compiled files before compiling again.
 */
 
 #include <stdio.h>

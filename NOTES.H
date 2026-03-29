@@ -123,5 +123,8 @@ The values are found in the YM2149 manual section "6. Applications for Music".
 #define A8S     0x00F   /*A#*/
 #define B8      0x00E
 
+/* assuming 160 BMP */
+#define EIGHTH      13
+#define REST        0  /* used to silence a channel */
 
 #endif
