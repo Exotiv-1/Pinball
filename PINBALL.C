@@ -117,73 +117,75 @@ int main() {
     
     disable_cursor(); /* hides blinking cursor */
     
-    /* initalize buffers  */
     original_buffer = (UINT32 *)Physbase();
-    front_buffer = original_buffer;
-    back_buffer = get_aligned_buffer(buffer);
 
-    /* initalize the model and snapshots */
-    init_model(&model);
-    snapshot1 = model;
-    snapshot2 = model;
-    front_buffer_snap = &snapshot1;
-    back_buffer_snap = &snapshot2;
+    if (game_start()) {
+		/* initalize buffers  */
+		front_buffer = original_buffer;
+		back_buffer = get_aligned_buffer(buffer);
 
-    /* both buffers need the background drawn before flipping */
-    render_background(&model, front_buffer); /* renders the walls are score text */
-    render_model(front_buffer_snap, &model, front_buffer); /* renders the inital positions*/
-    *front_buffer_snap = model;
+		/* initalize the model and snapshots */
+		init_model(&model);
+		snapshot1 = model;
+		snapshot2 = model;
+		front_buffer_snap = &snapshot1;
+		back_buffer_snap = &snapshot2;
 
-    render_background(&model, back_buffer); 
-    render_model(back_buffer_snap, &model, back_buffer); 
-    *back_buffer_snap = model;
+		/* both buffers need the background drawn before flipping */
+		render_background(&model, front_buffer); /* renders the walls are score text */
+		render_model(front_buffer_snap, &model, front_buffer); /* renders the inital positions*/
+		*front_buffer_snap = model;
 
-    quit = 0; /* sets quit = false*/
+		render_background(&model, back_buffer); 
+		render_model(back_buffer_snap, &model, back_buffer); 
+		*back_buffer_snap = model;
 
-    timeThen = get_time(); /* inital time */
+		quit = 0; /* sets quit = false*/
 
-    /* main game loop */
-    while (!quit) {
+		timeThen = get_time(); /* inital time */
 
-        process_keyboard_input(&model);
+		/* main game loop */
+		while (!quit) {
 
-        timeNow = get_time();
-        timeElapsed = timeNow - timeThen;
+			process_keyboard_input(&model);
 
-        /* check if the clock ticked */
-        if (timeElapsed > 0) {
+			timeNow = get_time();
+			timeElapsed = timeNow - timeThen;
 
-            process_synch_events(&model);
-            process_cond_events(&model);
+			/* check if the clock ticked */
+			if (timeElapsed > 0) {
 
-            render_model(back_buffer_snap, &model, back_buffer);
-            *back_buffer_snap = model;
+				process_synch_events(&model);
+				process_cond_events(&model);
 
-            Setscreen(-1, back_buffer, -1);
-            Vsync();
+				render_model(back_buffer_snap, &model, back_buffer);
+				*back_buffer_snap = model;
 
-            /* swap buffers */
-            swap_buffer = front_buffer;
-            front_buffer = back_buffer;
-            back_buffer = swap_buffer;
+				Setscreen(-1, back_buffer, -1);
+				Vsync();
 
-            /* swap snapshots so they are paired with the correct buffer */
-            swap_buffer_snap = front_buffer_snap;
-            front_buffer_snap = back_buffer_snap;
-            back_buffer_snap = swap_buffer_snap;
+				/* swap buffers */
+				swap_buffer = front_buffer;
+				front_buffer = back_buffer;
+				back_buffer = swap_buffer;
 
-            timeThen = timeNow;
-        }
+				/* swap snapshots so they are paired with the correct buffer */
+				swap_buffer_snap = front_buffer_snap;
+				front_buffer_snap = back_buffer_snap;
+				back_buffer_snap = swap_buffer_snap;
 
-        if (model.game_over == 1 || model.game_over == 2) {
-            quit = 1;
-        }
+				timeThen = timeNow;
+			}
 
-    }
-
+			if (model.game_over == 1 || model.game_over == 2) {
+				quit = 1;
+			}
+		}
+	}
+	
     /* restore the original buffer */
     Setscreen(-1, original_buffer, -1);
-
+	clear_screen(original_buffer);
     return 0;
 }
 
