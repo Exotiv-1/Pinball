@@ -10,16 +10,9 @@ Implements the music functions for playing background music.
 #include "NOTES.H"
 #include "PSG.H"
 
-#define NUM_NOTES   56
+#define NUM_NOTES   64
 
-/* assuming 160 BMP */
-#define WHOLE       104
-#define HALF        52
-#define QUARTER     26
-#define EIGHTH      13
-#define SIXTEENTH   6
-#define REST        0  /* used to silence a channel */
-
+/* the song was inspired by Mike Tyson's Punch-Out!! - "Fight Theme" */
 static const Note track1[NUM_NOTES] = {
     /* bar 1 */
     {A3, EIGHTH}, {A3, EIGHTH}, {A3, EIGHTH}, {A3, EIGHTH}, {A3, EIGHTH}, {C4, EIGHTH}, {C4, EIGHTH}, {B4, EIGHTH},
@@ -33,14 +26,17 @@ static const Note track1[NUM_NOTES] = {
     /* bar 4 */
     {REST, EIGHTH}, {G3, EIGHTH}, {G3, EIGHTH}, {REST, EIGHTH}, {G3, EIGHTH}, {G3, EIGHTH}, {REST, EIGHTH}, {B4, EIGHTH},
 
-    /* bar 5 */
-    {REST, EIGHTH}, {A3, EIGHTH}, {A3, EIGHTH}, {REST, EIGHTH}, {A3, EIGHTH}, {A3, EIGHTH}, {REST, EIGHTH}, {A3, EIGHTH},
+    /* bar 5 (same as bar 1)*/
+    {A3, EIGHTH}, {A3, EIGHTH}, {A3, EIGHTH}, {A3, EIGHTH}, {A3, EIGHTH}, {C4, EIGHTH}, {C4, EIGHTH}, {B4, EIGHTH},
 
-    /* bar 6 */
-    {REST, EIGHTH}, {A3, EIGHTH}, {REST, EIGHTH}, {A3, EIGHTH}, {A3, EIGHTH}, {A3, EIGHTH}, {REST, EIGHTH}, {A3, EIGHTH},
+    /* bar 6 (same as bar 2)*/
+    {G3, EIGHTH}, {G3, EIGHTH}, {G3, EIGHTH}, {G3, EIGHTH}, {G3, EIGHTH}, {G3, EIGHTH}, {G3, EIGHTH}, {G3, EIGHTH}, 
 
-    /* bar 7 */
-    {A4, EIGHTH}, {A3, EIGHTH}, {A3, EIGHTH}, {A4, EIGHTH}, {A3, EIGHTH}, {A3, EIGHTH}, {A4, EIGHTH}, {A3, EIGHTH}
+    /* bar 7 (same as bar 3)*/
+    {F3, EIGHTH}, {F3, EIGHTH}, {F3, EIGHTH}, {F3, EIGHTH}, {F3, EIGHTH}, {A4, EIGHTH}, {A4, EIGHTH}, {B4, EIGHTH},
+
+    /* bar 8 (same as bar 4) */
+    {E3, EIGHTH}, {REST, EIGHTH}, {E3, EIGHTH}, {E3, EIGHTH}, {REST, EIGHTH}, {E3, EIGHTH}, {E3, EIGHTH}, {E3, EIGHTH} 
 
 };
 
@@ -57,14 +53,18 @@ static const Note track2[NUM_NOTES] = {
     /* bar 4 */
     {G4, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {G4, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {G4, EIGHTH}, {D4, EIGHTH},
 
-    /* bar 5 */
-    {E4, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {A4, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {A4, EIGHTH}, {REST, EIGHTH},
+    /* bar 5 (same as bar 1) */
+    {C4, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {E4, EIGHTH}, {E4, EIGHTH}, {D4, EIGHTH},
 
-    /* bar 6 */
-    {A4, EIGHTH}, {REST, EIGHTH}, {A4, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {A4, EIGHTH}, {REST, EIGHTH},
+    /* bar 6 (same as bar 2) */
+    {B4, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, 
 
-    /* bar 7 */
-    {E4, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {E4, EIGHTH}, {REST, EIGHTH}
+    /* bar 7 (same as bar 3) */
+    {A4, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {REST, EIGHTH}, {C4, EIGHTH}, {C4, EIGHTH}, {D4, EIGHTH},
+
+    /*bar 8 (same as bar 4)*/
+    {G4S, EIGHTH}, {REST, EIGHTH}, {G4S, EIGHTH}, {B4, EIGHTH}, {REST, EIGHTH}, {E5, EIGHTH}, {D5, EIGHTH}, {B4, EIGHTH} 
+
 };
 
 /* track the current state of the song */
@@ -113,19 +113,19 @@ void update_music(UINT32 time_elapsed) {
         /* advance to next note in array */
         current_note_index = (current_note_index + 1) % NUM_NOTES;
 
-        if (track1[0].pitch == REST) {
+        if (track1[current_note_index].pitch == REST) {
             set_volume(0, 0);
         } else {
-            /* play the first note */
+            /* play the current note */
             set_volume(0, 13);
             set_tone(0, track1[current_note_index].pitch);
         }
 
-        if (track2[0].pitch == REST) {
+        if (track2[current_note_index].pitch == REST) {
             set_volume(1, 0);
 
         } else {
-            /* play the first note for the other track */
+            /* play the current note for the other track */
             set_volume(1, 13);
             set_tone(1, track2[current_note_index].pitch);
         }
