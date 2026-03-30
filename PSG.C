@@ -228,4 +228,3 @@ void set_envelope(int shape, UINT16 sustain) {
     }
 }
 
-
