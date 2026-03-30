@@ -7,6 +7,7 @@ Implements the condition-based events functions for resolving collisions, scorin
 
 #include "COND.H"
 #include "SCORE.H"
+#include "EFFECTS.H"
 
 /* 
     Parameters:
@@ -146,12 +147,20 @@ void check_bumper_collisions(Model *model) {
     int i;
     int ball_centre_x, ball_centre_y, bump_centre_x, bump_centre_y;
     int dist_x, dist_y, pos_dist_x, pos_dist_y, overlap_x, overlap_y;
+    static int bumper_was_colliding[NUM_BUMPERS] = {0};
+    int is_colliding;
 
     /* Bumper collisions */
     for (i = 0; i < NUM_BUMPERS; i++) {
-        if (check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->bumpers[i].x, model->bumpers[i].y, BUMPER_WIDTH, BUMPER_HEIGHT)) {
-    
-            score_add(&model->score, model->bumpers[i].value);
+        is_colliding = check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->bumpers[i].x, model->bumpers[i].y, BUMPER_WIDTH, BUMPER_HEIGHT);
+
+        if (is_colliding) {
+            /* Trigger only when entering collision to avoid repeated ping/score every frame. */
+            if (!bumper_was_colliding[i]) {
+                score_add(&model->score, model->bumpers[i].value);
+                play_score_ping_effect();
+                bumper_was_colliding[i] = 1;
+            }
 
             /* get the centres of both ball and bumper to determine the direction of the collision */
             ball_centre_x = model->ball.x + (BALL_WIDTH / 2);
@@ -198,6 +207,8 @@ void check_bumper_collisions(Model *model) {
                     model->ball.y -= overlap_y - 1; /* push up since ball is above */
                 }
             }
+        } else {
+            bumper_was_colliding[i] = 0;
         }
     }
 }
@@ -283,6 +294,7 @@ void check_drain_condition(Model *model) {
     
     /* Drain area/game over*/
     if (model->ball.y > 390) {
+    play_ball_drain_effect();
         model->balls_remaining--;
 
         if (model->balls_remaining > 0) { /* reset ball */

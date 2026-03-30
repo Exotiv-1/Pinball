@@ -17,6 +17,7 @@ the main game loop.
 #include "INPUT.H"
 #include "MUSIC.H"
 #include "PSG.H"
+#include "EFFECTS.H"
 
 /* worst case: 255 byte shift is needed. Adding extra 255 byte wiggle room accounts for the shift */
 static UINT8 buffer[32255];
@@ -39,11 +40,13 @@ void process_keyboard_input(Model *model) {
 
         if (key == 'a' || key == 'A') {
             request_left_paddle_up(model);
+            play_paddle_raise_effect();
             if (key == 'd' || key == 'D') {    /* allows both paddles to rise */
                 request_right_paddle_up(model);
             }
         } else if (key == 'd' || key == 'D') {
             request_right_paddle_up(model);
+            play_paddle_raise_effect();
             if (key == 'a' || key == 'A') {    /* allows both paddles to rise */
                 request_left_paddle_up(model);
             }
@@ -142,7 +145,7 @@ int main() {
 
     quit = 0; /* sets quit = false*/
     
-    start_music();
+    /*start_music();*/
 
     timeThen = get_time(); /* inital time */
 
@@ -176,7 +179,7 @@ int main() {
             front_buffer_snap = back_buffer_snap;
             back_buffer_snap = swap_buffer_snap;
 
-            update_music(timeElapsed);
+
 
             timeThen = timeNow;
         }
