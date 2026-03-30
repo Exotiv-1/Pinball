@@ -17,15 +17,16 @@ the main game loop.
 #include "INPUT.H"
 #include "MUSIC.H"
 #include "PSG.H"
+#include "SPLASH.H"
 
 /* worst case: 255 byte shift is needed. Adding extra 255 byte wiggle room accounts for the shift */
 static UINT8 buffer[32255];
 
 
-void disable_cursor();
 UINT32 get_time();
 UINT32 *get_aligned_buffer(UINT8 *buffer);
 void process_keyboard_input(Model *model);
+void run_game(UINT32 *original_buffer);
 
 
 /*
@@ -98,13 +99,21 @@ UINT32 get_time() {
     return timeNow;
 }
 
-int main() {
+
+/* 
+The main game loop. Handles double buffering, event processing, 
+rendering, and music
+
+Input:
+    original_buffer(UINT32*): pointer to the inital frame buffer to restore at exit.
+    
+*/
+void run_game(UINT32 *original_buffer) {
 
     /* each buffer needs its own snapshot of the model. They need what was last drawn on it */
     Model snapshot1; /* paired with front buffer */
     Model snapshot2; /* paired with the back buffer */
 
-    UINT32 *original_buffer;  /* original frame buffer that gets restored on quit */
     UINT32 *front_buffer;     /* the buffer currently being displayed */
     UINT32 *back_buffer;      /* the buffer currently being render to */
     UINT32 *swap_buffer;      /* used for swaping buffers */
@@ -116,11 +125,8 @@ int main() {
     Model model;
     UINT32 timeThen, timeNow, timeElapsed;
     int quit;
-    
-    disable_cursor(); /* hides blinking cursor */
-    
-    /* initalize buffers  */
-    original_buffer = (UINT32 *)Physbase();
+
+    /* initalize buffer */
     front_buffer = original_buffer;
     back_buffer = get_aligned_buffer(buffer);
 
@@ -141,9 +147,8 @@ int main() {
     *back_buffer_snap = model;
 
     quit = 0; /* sets quit = false*/
-    
-    start_music();
 
+    start_music();
     timeThen = get_time(); /* inital time */
 
     /* main game loop */
@@ -177,18 +182,32 @@ int main() {
             back_buffer_snap = swap_buffer_snap;
 
             update_music(timeElapsed);
-
             timeThen = timeNow;
         }
 
         if (model.game_over == 1 || model.game_over == 2) {
             quit = 1;
         }
+    }
+}
 
+
+int main() {
+    UINT32 *original_buffer;  /* original frame buffer that gets restored on quit */
+   
+
+    disable_cursor(); /* hides blinking cursor */
+    original_buffer = (UINT32 *)Physbase();
+    
+    /* splash screen first */
+    if (show_splash_screen() == 1) {
+
+        run_game(original_buffer);
     }
 
     /* restore the original buffer */
     Setscreen(-1, original_buffer, -1);
+    clear_screen(original_buffer);
     stop_sound();
     return 0;
 }
