@@ -31,11 +31,4 @@ void process_synch_events(Model *model) {
         move_ball(&model->ball);
         apply_gravity(&model->ball);
     }
-
-    /*TEMP: FORCES THE PADDLE SLANT TO GO DOWN, CHANGE IN LATER CHECKPOINT
-    model->paddles[0].is_rising = 0;
-    model->paddles[1].is_rising = 0;
-     */
-
-
 }
