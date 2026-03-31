@@ -7,6 +7,7 @@ Implements the condition-based events functions for resolving collisions, scorin
 
 #include "COND.H"
 #include "SCORE.H"
+#include "EFFECTS.H"
 
 /* 
     Parameters:
@@ -152,6 +153,7 @@ void check_bumper_collisions(Model *model) {
         if (check_collision(model->ball.x, model->ball.y, BALL_WIDTH, BALL_HEIGHT, model->bumpers[i].x, model->bumpers[i].y, BUMPER_WIDTH, BUMPER_HEIGHT)) {
     
             score_add(&model->score, model->bumpers[i].value);
+            play_score_ping_effect();
 
             /* get the centres of both ball and bumper to determine the direction of the collision */
             ball_centre_x = model->ball.x + (BALL_WIDTH / 2);
@@ -217,6 +219,8 @@ void check_paddle_collisions(Model *model) {
 
             /* rebounds the ball only if the bottom of the ball hit on the paddle top */
             if ((model->ball.y + BALL_HEIGHT - model->ball.vy) <= model->paddles[i].y) {
+
+                play_paddle_hit_effect();
 
                 /* vertical rebound */
                 if (model->paddles[i].current_slant == 0) {
@@ -284,6 +288,7 @@ void check_drain_condition(Model *model) {
     /* Drain area/game over*/
     if (model->ball.y > 390) {
         model->balls_remaining--;
+        play_ball_drain_effect();
 
         if (model->balls_remaining > 0) { /* reset ball */
                 model->ball.x = 472;
