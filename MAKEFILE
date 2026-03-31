@@ -1,6 +1,6 @@
 # Main Game
-pinball: pinball.o model.o asynch.o synch.o cond.o score.o ball.o paddle.o bumper.o render.o raster.o bitmaps.o font.o input.o music.o psg.o splash.o
-	cc68x -g pinball.o model.o asynch.o synch.o cond.o score.o ball.o paddle.o bumper.o render.o raster.o bitmaps.o font.o input.o music.o psg.o splash.o -o pinball.tos
+pinball: pinball.o model.o asynch.o synch.o cond.o score.o ball.o paddle.o bumper.o render.o raster.o bitmaps.o font.o input.o music.o psg.o splash.o effects.o
+	cc68x -g pinball.o model.o asynch.o synch.o cond.o score.o ball.o paddle.o bumper.o render.o raster.o bitmaps.o font.o input.o music.o psg.o splash.o effects.o -o pinball.tos
 
 # Model Test Driver
 t_model: t_model.o model.o asynch.o synch.o cond.o score.o ball.o paddle.o bumper.o
@@ -26,11 +26,21 @@ t_psg: t_psg.o psg.o
 t_music: t_music.o music.o psg.o
 	cc68x -g t_music.o music.o psg.o -o t_music.tos
 
+# Effects Test Driver
+t_fx: t_fx.o effects.o psg.o
+	cc68x -g t_fx.o effects.o psg.o -o t_fx.tos
+
+t_fx.o: t_fx.c effects.h psg.h
+	cc68x -g -c t_fx.c
+
 t_music.o: t_music.c music.h psg.h 
 	cc68x -g -c t_music.c
 
 t_psg.o: t_psg.c psg.h
 	cc68x -g -c t_psg.c
+
+effects.o: effects.c effects.h psg.h notes.h types.h
+	cc68x -g -c effects.c
 
 psg.o: psg.c psg.h types.h
 	cc68x -g -c psg.c
