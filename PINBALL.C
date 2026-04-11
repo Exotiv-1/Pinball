@@ -19,6 +19,17 @@ the main game loop.
 #include "PSG.H"
 #include "SPLASH.H"
 
+/* For make codes the MSB is 0. For break codes MSB is 1 */
+#define A_MAKE      0x1E
+#define A_BREAK     0x9E
+#define D_MAKE      0x20    
+#define D_BREAK     0xA0
+#define SPACE_MAKE  0x39 
+#define ESC_MAKE    0x01
+
+
+
+
 /* worst case: 255 byte shift is needed. Adding extra 255 byte wiggle room accounts for the shift */
 static UINT8 buffer[32255];
 
@@ -33,31 +44,25 @@ void run_game(UINT32 *original_buffer);
 Processess all asynch keyboard inputs from the user
 */
 void process_keyboard_input(Model *model) {
-    char key;
+    UINT8 scancode;
 
-    if (has_input()) {
-        key = get_input();
+    if (!is_empty()) {
+        scancode = dequeue();
 
-        if (key == 'a' || key == 'A') {
-            request_left_paddle_up(model);
-            if (key == 'd' || key == 'D') {    /* allows both paddles to rise */
-                request_right_paddle_up(model);
-            }
-        } else if (key == 'd' || key == 'D') {
-            request_right_paddle_up(model);
-            if (key == 'a' || key == 'A') {    /* allows both paddles to rise */
-                request_left_paddle_up(model);
-            }
-        } else if (key == ' ') { /* Space bar */
+        if (scancode == ESC_MAKE) {
+            request_quit(model);
+        } else if (scancode == SPACE_MAKE) {
             request_launch_ball(model);
-        } else if (key == 27) { /* Esc key */
-            request_quit(model); /* sets the game_over to 2*/
-        } else {
+        } else if (scancode == A_MAKE) {
+            request_left_paddle_up(model);
+        } else if (scancode == A_BREAK) {
             request_left_paddle_down(model);
+        } else if (scancode == D_MAKE) {
+            request_right_paddle_up(model);
+        } else if (scancode == D_BREAK) {
             request_right_paddle_down(model);
-        }
+        } 
 
-        /*TODO: FIX THE PADDLE SLANT NOT GOING DOWN WHEN KEY RELEASED*/
     }
 
 }
@@ -200,10 +205,10 @@ int main() {
     original_buffer = (UINT32 *)Physbase();
     
     /* splash screen first */
-    if (show_splash_screen() == 1) {
-
+    /*if (show_splash_screen() == 1) {}*/
+        install_ikbd();
         run_game(original_buffer);
-    }
+        restore_ikbd();
 
     /* restore the original buffer */
     Setscreen(-1, original_buffer, -1);
