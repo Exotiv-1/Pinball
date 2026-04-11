@@ -1,6 +1,6 @@
 # Main Game
-pinball: pinball.o model.o asynch.o synch.o cond.o score.o ball.o paddle.o bumper.o render.o raster.o bitmaps.o font.o input.o music.o psg.o splash.o effects.o
-	cc68x -g pinball.o model.o asynch.o synch.o cond.o score.o ball.o paddle.o bumper.o render.o raster.o bitmaps.o font.o input.o music.o psg.o splash.o effects.o -o pinball.tos
+pinball: pinball.o model.o asynch.o synch.o cond.o score.o ball.o paddle.o bumper.o render.o raster.o bitmaps.o font.o input.o music.o psg.o splash.o effects.o ikbd.o
+	cc68x -g pinball.o model.o asynch.o synch.o cond.o score.o ball.o paddle.o bumper.o render.o raster.o bitmaps.o font.o input.o music.o psg.o splash.o effects.o ikbd.o -o pinball.tos
 
 # Model Test Driver
 t_model: t_model.o model.o asynch.o synch.o cond.o score.o ball.o paddle.o bumper.o
@@ -29,6 +29,13 @@ t_music: t_music.o music.o psg.o
 # Effects Test Driver
 t_fx: t_fx.o effects.o psg.o
 	cc68x -g t_fx.o effects.o psg.o -o t_fx.tos
+
+# IKBD Test Driver
+t_ikbd: t_ikbd.o input.o ikbd.o
+	cc68x -g t_ikbd.o input.o ikbd.o -o t_ikbd.tos
+
+t_ikbd.o: t_ikbd.c input.h
+	cc68x -g -c t_ikbd.c
 
 t_fx.o: t_fx.c effects.h psg.h
 	cc68x -g -c t_fx.c
@@ -104,6 +111,9 @@ music.o: music.c music.h psg.h types.h
 
 splash.o: splash.c splash.h bitmaps.h raster.h input.h
 	cc68x -g -c splash.c
+
+ikbd.o: ikbd.s input.h
+	gen -L2 -D ikbd.s
 
 # Clean up
 clean:
