@@ -13,12 +13,13 @@ Declares the input functions for the game.
 typedef void (*Vector)();
 
 #define IKBD_VECTOR_NUM 70
+#define QUEUE_SIZE  256
 
 /* 
-called in the assembly ISR 
+called in the assembly ISR wrapper
 
-The function checks whether the keyboard ACIA actually has a byte ready,
-reads that byte, and stores it.
+Verifies the IKBD 6850 is asserting IRQ, checks that a byte is waiting in the RDR,
+then enqueues the received scancode
 */
 void ikbd_handler();
 
@@ -28,6 +29,19 @@ void install_ikbd();
 /* restores the original IKBD ISR when the program is done using the custom IKBD ISR */
 void restore_ikbd();
 
+
+/* Returns 1 if queue contains no bytes, 0 otherwise. */
+int is_empty();
+
+/* 
+Removes and returns the oldest byte from the front of the queue 
+Assumption: is_empty() was called and returned 0 before calling this function
+*/
+UINT8 dequeue();
+
+
+
+/* old TOS input functions */
 
 /*
  checks if there is any pending keyboard input from the user waiting to be processed.
@@ -41,19 +55,6 @@ int has_input();
  Assumes has_input() was called and returned true.
 */
 char get_input();
-
-
-
-/* functions used for testing */
-
-/* 
-checks whether IKBD ISR has captured a byte yet
-Returns 1 if a byte is ready to be read, 0 otherwise.
-*/
-int byte_ready();
-
-/* returns the last byte captured by IKBD ISR */
-UINT8 read_byte();
 
 
 
