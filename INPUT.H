@@ -2,7 +2,7 @@
 File Name: INPUT.H
 Team Members: Abdul Mohammad, Paras Pundir, Thomas Gochnia
 
-Declares the input functions for the game.
+Declares the input functions for the game, including the custom IKBD ISR and a circular queue.
 
 */
 
