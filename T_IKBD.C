@@ -2,7 +2,7 @@
 File Name: T_IKBD.C
 Team Members: Abdul Mohammad, Paras Pundir, Thomas Gochnia
 
-Test driver for verifing the custom IKBD ISR implementation.
+Test driver for verifing the custom IKBD ISR and circular queue.
 ============================ Compiling Steps =========================
 1. Place all files somewhere in Steem 'D:' 
 2. In Gulam, swap to the directory where the files are placed
@@ -22,8 +22,8 @@ int main() {
     printf("Press any keys to see raw IKBD bytes or press ESC to quit.\n");
 
     while (1) {
-        if (byte_ready()) {
-            scancode = read_byte();
+        if (!is_empty()) {
+            scancode = dequeue();
             printf("Byte: 0x%02X\n", scancode);
 
             if (scancode == 1) { /*ESC*/
