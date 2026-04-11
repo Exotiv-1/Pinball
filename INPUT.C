@@ -2,7 +2,8 @@
 File Name: INPUT.C
 Team Members: Abdul Mohammad, Paras Pundir, Thomas Gochnia
 
-Implements the input functions for the game, including the custom IKBD ISR and a circular queue.
+Implements the input functions for the game, including the custom IKBD ISR, a circular queue, and
+mouse packet handling.
 
 */
 
@@ -17,6 +18,22 @@ Implements the input functions for the game, including the custom IKBD ISR and a
 
 #define MFP_IMRB    ((volatile UINT8 *) 0xFFFA15) /* MFP interrupt mask register B*/
 #define IMR_BIT     0x40    /* bit 6 is IKBD/MIDI interrupt mask bit */
+
+#define KEYBOARD_STATE  0   /* default state */
+#define MOUSE_X_STATE   1   /* recieved mouse header, so next byte is delta x */
+#define MOUSE_Y_STATE   2   /* recieved delta x so next byte is delta y */
+
+/* mouse packet header is 111110LR */
+#define MOUSE_HDR_MASK   0xF8    /* high 5 bits of mouse header are always 11111*/
+#define MOUSE_HDR_VALUE  0xF8    /* expected value when masked */
+#define MOUSE_LOW_MASK   0x03    /* low 2 bits of mouse header are L and R button states */
+
+
+static volatile int ikbd_state = KEYBOARD_STATE;
+static volatile int mouse_x = 0;    /* current mouse x position */
+static volatile int mouse_y = 0;    /* current mouse y position*/
+static volatile UINT8 mouse_buttons = 0;
+
 
 
 void ikbd_isr(); /* assembly ISR label */
@@ -81,6 +98,7 @@ then enqueues the received scancode
 */
 void ikbd_handler() {
     UINT8 status = *IKBD_STATUS_REG;
+    UINT8 byte;
 
     /* verify the 6850 is asserting IRQ */
     if ((status & IRQ_BIT) == 0) {
@@ -92,7 +110,22 @@ void ikbd_handler() {
         return;
     }
 
-    enqueue(*IKBD_DATA_REG);
+    byte = *IKBD_DATA_REG;
+
+    if (ikbd_state == KEYBOARD_STATE) {
+        if ((byte & MOUSE_HDR_MASK) == MOUSE_HDR_VALUE) {
+            mouse_buttons = byte & MOUSE_LOW_MASK;
+            ikbd_state = MOUSE_X_STATE;     /* next byte will be the delta x */
+        } else {
+            enqueue(byte);      /* not a mouse header so keyboard make/break byte*/
+        }
+    } else if (ikbd_state == MOUSE_X_STATE) {
+        mouse_x += (INT8)byte;
+        ikbd_state = MOUSE_Y_STATE;     /* next byte will be the delta y */
+    } else {
+        mouse_y += (INT8)byte;
+        ikbd_state = KEYBOARD_STATE;    /* mouse packet is complete, back to default */
+    }
 
 }
 
@@ -125,7 +158,23 @@ UINT8 dequeue() {
 }
 
 
+/* returns the current mouse x position */
+int get_mouse_x() {
+    return mouse_x;
+}
 
+/* returns the current mouse y position */
+int get_mouse_y() {
+    return mouse_y;
+}
+
+/* 
+returns the current mouse buttons states 
+Bit 1 is left button, Bit 0 is right button
+*/
+UINT8 get_mouse_buttons() {
+    return mouse_buttons;
+}
 
 
 /* old TOS based functions */
