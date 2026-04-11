@@ -10,8 +10,9 @@ mouse packet handling.
 #include "INPUT.H"
 #include <osbind.h>
 
-#define IKBD_STATUS_REG ((volatile UINT8 *) 0xFFFC00)
-#define IKBD_DATA_REG   ((volatile UINT8 *) 0xFFFC02)
+#define IKBD_STATUS_REG  ((volatile UINT8 *) 0xFFFC00)
+#define IKBD_DATA_REG    ((volatile UINT8 *) 0xFFFC02)
+#define MIDI_CONTROL_REG ((volatile UINT8 *) 0xFFFC04)
 
 #define RX_FULL_BIT 0x01    /* status bit 0 = RDR full */
 #define IRQ_BIT     0x80   /* status bit 7 = interrupt request*/
@@ -41,6 +42,8 @@ static Vector install_vector(int num, Vector new_vector);
 static void enqueue(UINT8 byte);
 
 static Vector saved_vector = (Vector)0; /* saves original IKBD ISR so it can be restored later */
+static UINT8 saved_midi_control = 0;    /* saves original MIDI control value */
+
 
 /* circular queue */
 static volatile UINT8 queue[QUEUE_SIZE];
@@ -64,12 +67,22 @@ static Vector install_vector(int num, Vector new_vector) {
 
 /* installs custom IKBD ISR */
 void install_ikbd() {
+    long old_ssp = Super(0);
+    saved_midi_control = *MIDI_CONTROL_REG;     /* save current value */
+    *MIDI_CONTROL_REG = saved_midi_control & ~IRQ_BIT;   /* clear bit 7 to disable MIDI interrupts */
+    Super(old_ssp);
+
     saved_vector = install_vector(IKBD_VECTOR_NUM, ikbd_isr);
 }
 
 /* restores the original IKBD ISR when the program is done using the custom IKBD ISR */
 void restore_ikbd() {
+    long old_ssp;
     install_vector(IKBD_VECTOR_NUM, saved_vector);
+
+    old_ssp = Super(0);
+    *MIDI_CONTROL_REG = saved_midi_control;   /* restore original MIDI control value */
+    Super(old_ssp);
 }
 
 
