@@ -11,7 +11,6 @@ mouse packet handling.
 #define INPUT_H
 #include "TYPES.H"
 
-typedef void (*Vector)();
 
 #define IKBD_VECTOR_NUM 70
 #define QUEUE_SIZE  256
