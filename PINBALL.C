@@ -173,7 +173,7 @@ void run_game(UINT32 *original_buffer) {
             render_model(back_buffer_snap, &model, back_buffer);
             *back_buffer_snap = model;
 
-            Setscreen(-1, back_buffer, -1);
+            set_video_base((UINT16 *)back_buffer);
             Vsync();
 
             /* swap buffers */
@@ -202,7 +202,7 @@ int main() {
    
 
     disable_cursor(); /* hides blinking cursor */
-    original_buffer = (UINT32 *)Physbase();
+    original_buffer = (UINT32 *)get_video_base();
     
     /* splash screen first */
     /*if (show_splash_screen() == 1) {}*/
@@ -211,7 +211,7 @@ int main() {
         restore_ikbd();
 
     /* restore the original buffer */
-    Setscreen(-1, original_buffer, -1);
+    set_video_base((UINT16 *)original_buffer);
     clear_screen(original_buffer);
     stop_sound();
     return 0;
