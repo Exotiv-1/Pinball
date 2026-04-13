@@ -1,6 +1,6 @@
 # Main Game
-pinball: pinball.o model.o asynch.o synch.o cond.o score.o ball.o paddle.o bumper.o render.o raster.o bitmaps.o font.o input.o music.o psg.o splash.o effects.o ikbd.o
-	cc68x -g pinball.o model.o asynch.o synch.o cond.o score.o ball.o paddle.o bumper.o render.o raster.o bitmaps.o font.o input.o music.o psg.o splash.o effects.o ikbd.o -o pinball.tos
+pinball: pinball.o model.o asynch.o synch.o cond.o score.o ball.o paddle.o bumper.o render.o raster.o bitmaps.o font.o input.o music.o psg.o splash.o effects.o ikbd.o setvid.o
+	cc68x -g pinball.o model.o asynch.o synch.o cond.o score.o ball.o paddle.o bumper.o render.o raster.o bitmaps.o font.o input.o music.o psg.o splash.o effects.o ikbd.o setvid.o -o pinball.tos
 
 # Model Test Driver
 t_model: t_model.o model.o asynch.o synch.o cond.o score.o ball.o paddle.o bumper.o
@@ -114,6 +114,9 @@ splash.o: splash.c splash.h bitmaps.h raster.h input.h
 
 ikbd.o: ikbd.s input.h
 	gen -L2 -D ikbd.s
+
+setvid.o: setvid.s raster.h
+	gen -L2 -D setvid.s
 
 # Clean up
 clean:
