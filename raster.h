@@ -195,4 +195,26 @@ void plot_character(UINT8 *base, int row, int col, char ch);
 */
 void plot_string(UINT8 *base, int row, int col, char *ch);
 
+/*----- Function: get_video_base -----
+
+ PURPOSE: Returns the current frame buffer start address being used by the video hardware.
+
+ INPUT: None
+
+ OUTPUT: Address(UINT16*): pointer to the current frame buffer start address
+       
+*/
+UINT16 *get_video_base();
+
+/*----- Function: set_video_base -----
+
+ PURPOSE: Changes the frame buffer start address used by the video hardware.
+
+ INPUT: Address(UINT16*): pointer to the new frame buffer start address
+
+ OUTPUT: None
+
+*/
+void set_video_base(UINT16 *base);
+
 #endif
