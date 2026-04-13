@@ -21,7 +21,7 @@ Implements the functions for displaying and interacting with the splash screen
 void draw_title() {
 	int row = 50;
 	int col = 196;
-	UINT32 *base = (UINT32 *)Physbase();
+	UINT32 *base = (UINT32 *)get_video_base();
 	plot_32bit_bitmap(base, row, col, BMP32_P, 32);
 	plot_32bit_bitmap(base, row, col + 36, BMP32_I, 32);
 	plot_32bit_bitmap(base, row, col + 72, BMP32_N, 32);
@@ -33,7 +33,7 @@ void draw_title() {
 
 /* draws the 1 Player and QUIT menu options */
 void draw_menu_options() {
-	UINT16 *base = (UINT16 *)Physbase();
+	UINT16 *base = (UINT16 *)get_video_base();
 	
     /* 1 PLAYER */
 	plot_16bit_bitmap(base, 160, 253, BMP_P, 16);
@@ -57,7 +57,7 @@ void select_menu_option_player () {
 	int posx = 156; 
     int posy = 245;
     
-	UINT32 *base = (UINT32 *)Physbase();
+	UINT32 *base = (UINT32 *)get_video_base();
 	UINT16 length = 24;
     UINT16 width = 150;
 	
@@ -70,7 +70,7 @@ void select_menu_option_quit() {
 	int posx = 216; 
     int posy = 280;
     
-	UINT32 *base = (UINT32 *)Physbase();
+	UINT32 *base = (UINT32 *)get_video_base();
 	UINT16 length = 24;
     UINT16 width = 80;
 	
@@ -116,7 +116,7 @@ int show_splash_screen() {
 	int lastMenuOpt;
 	int test;
 	int game;
-	UINT32 *base = (UINT32 *)Physbase();
+	UINT32 *base = (UINT32 *)get_video_base();
 	
 	disable_cursor();
 	clear_screen(base);
