@@ -101,6 +101,17 @@ void render_score(UINT32 current_score, UINT8 *base8) {
     
 }
 
+void render_balls_remaining(UINT16 balls_remaining, UINT8 *base8) {
+    char balls_text[3];
+
+    sprintf(balls_text, "%02u", balls_remaining); 
+
+    plot_string(base8, 40, 133, balls_text);
+
+}
+
+
+
 void render_background(const Model *model, UINT32 *base32) {
     int i;
     UINT8 *base8 = (UINT8 *)base32;
@@ -112,7 +123,14 @@ void render_background(const Model *model, UINT32 *base32) {
     }
 
     plot_string(base8, 10, 10, "SCORE:");
-    
+    plot_string(base8, 40, 5, "BALLS REMAINING:");
+
+    plot_string(base8, 260, 5, "CONTROLS:");
+    plot_string(base8, 280, 5, "A: LEFT PADDLE UP");
+    plot_string(base8, 300, 5, "D: RIGHT PADDLE UP");
+    plot_string(base8, 320, 5, "SPACE: LAUNCH BALL");
+    plot_string(base8, 340, 5, "ESC: QUIT");
+
 }
 
 
@@ -137,6 +155,8 @@ void render_model(const Model *old_model, const Model *new_model, UINT32 *base32
 
     /* clear old score numbers */
     clear_region(base32, 10, 66, 8, 48);
+    clear_region(base32, 40, 133, 8, 16); /* clear balls remaining number */
+
 
     /* render all the new positions*/
     /* renders the floors again since a chunk gets cleared when changing paddle slants */
@@ -155,5 +175,6 @@ void render_model(const Model *old_model, const Model *new_model, UINT32 *base32
     }
 
     render_score(new_model->score.value, base8);
+    render_balls_remaining(new_model->balls_remaining, base8);
 
 }

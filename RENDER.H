@@ -39,6 +39,10 @@ void render_wall(const Wall *wall, UINT32 *base32);
 /* plots the current score to the screen */
 void render_score(UINT32 current_score, UINT8 *base8);
 
+/* plots the remaining balls to the screen */
+void render_balls_remaining(UINT16 balls_remaining, UINT8 *base8);
+
+
 
 
 #endif
