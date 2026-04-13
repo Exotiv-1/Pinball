@@ -1,7 +1,14 @@
 #include "raster.h"
 #include "font.h"
+#include <osbind.h>
 #define SCREEN_WIDTH 640
 #define SCREEN_HEIGHT 400
+#define VIDEO_BASE_HIGH    ((volatile UINT8 *) 0xFFFF8201)
+#define VIDEO_BASE_MID     ((volatile UINT8 *) 0xFFFF8203)
+
+void set_video_base_asm(); /* assembly function declaration*/
+
+
 
 /*----- Function: clear_screen -----
  PURPOSE: Clears the entire screen.
@@ -688,4 +695,36 @@ void plot_triangle(UINT32 *base, int row, int col, UINT16 triangle_base, UINT16 
 
 }
 
+
+/*----- Function: get_video_base -----
+
+ PURPOSE: Returns the current frame buffer start address.
+
+ INPUT: None
+
+ OUTPUT: Address(UINT16*): pointer to the current frame buffer start address
+       
+*/
+UINT16 *get_video_base() {
+    UINT32 address;
+    long old_ssp = Super(0);
+    address = ((UINT32)(*VIDEO_BASE_HIGH) << 16 | (UINT32)(*VIDEO_BASE_MID) << 8);
+    Super(old_ssp);
+    return (UINT16 *)address;
+}
+
+/*----- Function: set_video_base -----
+
+ PURPOSE: Changes the frame buffer start address used by the video hardware.
+
+ INPUT: Address(UINT16*): pointer to the new frame buffer start address
+
+ OUTPUT: None
+
+*/
+void set_video_base(UINT16 *base) {
+    long old_ssp = Super(0);
+    set_video_base_asm(base);
+    Super(old_ssp);
+}
 
