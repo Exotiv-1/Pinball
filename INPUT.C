@@ -138,6 +138,10 @@ void ikbd_handler() {
         ikbd_state = MOUSE_Y_STATE;     /* next byte will be the delta y */
     } else {
         mouse_y += (INT8)byte;
+		if (mouse_x < 0) mouse_x = 0;
+		if (mouse_x > 624) mouse_x = 624; 
+		if (mouse_y < 0) mouse_y = 0;
+		if (mouse_y > 384) mouse_y = 384;   
         ikbd_state = KEYBOARD_STATE;    /* mouse packet is complete, back to default */
     }
 
