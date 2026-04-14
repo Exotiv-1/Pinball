@@ -29,6 +29,7 @@ mouse packet handling.
 #define MOUSE_HDR_VALUE  0xF8    /* expected value when masked */
 #define MOUSE_LOW_MASK   0x03    /* low 2 bits of mouse header are L and R button states */
 
+typedef void (*Vector)();
 
 static volatile int ikbd_state = KEYBOARD_STATE;
 static volatile int mouse_x = 0;    /* current mouse x position */

@@ -18,6 +18,7 @@ the main game loop.
 #include "MUSIC.H"
 #include "PSG.H"
 #include "SPLASH.H"
+#include "VBL.H"
 
 /* For make codes the MSB is 0. For break codes MSB is 1 */
 #define A_MAKE      0x1E
@@ -34,7 +35,6 @@ the main game loop.
 static UINT8 buffer[32255];
 
 
-UINT32 get_time();
 UINT32 *get_aligned_buffer(UINT8 *buffer);
 void process_keyboard_input(Model *model);
 void run_game(UINT32 *original_buffer);
@@ -86,24 +86,6 @@ UINT32 *get_aligned_buffer(UINT8 *buffer) {
     return (UINT32 *)address;
 }
 
-/* 
-gets the current time from the Atari's built-in 70hz clock 
-    
-Returns: 
-    the current timer value as a UINT32
-*/
-UINT32 get_time() {
-    long *timer = (long *)0x462;
-    UINT32 timeNow;
-    long old_spp;
-
-    old_spp = Super(0);  /* enter privileged mode*/
-    timeNow = (UINT32)*timer;
-    Super(old_spp);  /* exit privileged mode asap */
-
-    return timeNow;
-}
-
 
 /* 
 The main game loop. Handles double buffering, event processing, 
@@ -128,7 +110,6 @@ void run_game(UINT32 *original_buffer) {
     Model *swap_buffer_snap;   /* holds one snapshot during the swap */
 
     Model model;
-    UINT32 timeThen, timeNow, timeElapsed;
     int quit;
 
     /* initalize buffer */
@@ -154,27 +135,21 @@ void run_game(UINT32 *original_buffer) {
     quit = 0; /* sets quit = false*/
 
     start_music();
-    timeThen = get_time(); /* inital time */
+    install_vbl(&model);
 
     /* main game loop */
     while (!quit) {
 
         process_keyboard_input(&model);
 
-        timeNow = get_time();
-        timeElapsed = timeNow - timeThen;
-
         /* check if the clock ticked */
-        if (timeElapsed > 0) {
-
-            process_synch_events(&model);
-            process_cond_events(&model);
+        if (get_render_request()) {
 
             render_model(back_buffer_snap, &model, back_buffer);
             *back_buffer_snap = model;
 
             set_video_base((UINT16 *)back_buffer);
-            Vsync();
+            clear_render_request();
 
             /* swap buffers */
             swap_buffer = front_buffer;
@@ -185,23 +160,19 @@ void run_game(UINT32 *original_buffer) {
             swap_buffer_snap = front_buffer_snap;
             front_buffer_snap = back_buffer_snap;
             back_buffer_snap = swap_buffer_snap;
-
-            update_music(timeElapsed);
-            timeThen = timeNow;
         }
 
         if (model.game_over == 1 || model.game_over == 2) {
             quit = 1;
         }
     }
+    restore_vbl();
 }
 
 
 int main() {
     UINT32 *original_buffer;  /* original frame buffer that gets restored on quit */
    
-
-    disable_cursor(); /* hides blinking cursor */
     original_buffer = (UINT32 *)get_video_base();
     
     /* splash screen first */
@@ -215,11 +186,4 @@ int main() {
     clear_screen(original_buffer);
     stop_sound();
     return 0;
-}
-
-
-void disable_cursor()
-{
-    printf("\033f");
-    fflush(stdout);
 }
