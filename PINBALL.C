@@ -2,13 +2,11 @@
 File Name: PINBALL.C
 Team Members: Abdul Mohammad, Paras Pundir, Thomas Gochnia
 
-Implements the main game module, containing the inital game state, the clock timer, and 
+Implements the main game module. Initializes the game state, handles double buffering, and 
 the main game loop.
 
 */
 
-#include <stdio.h>
-#include <osbind.h>
 #include "TYPES.H"
 #include "MODEL.H"
 #include "EVENTS.H"
@@ -88,8 +86,8 @@ UINT32 *get_aligned_buffer(UINT8 *buffer) {
 
 
 /* 
-The main game loop. Handles double buffering, event processing, 
-rendering, and music
+The main game loop. Handles double buffering, asynch event processing, 
+rendering, and flipping buffers
 
 Input:
     original_buffer(UINT32*): pointer to the inital frame buffer to restore at exit.
