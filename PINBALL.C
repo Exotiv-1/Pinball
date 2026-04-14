@@ -173,11 +173,14 @@ int main() {
    
     original_buffer = (UINT32 *)get_video_base();
     
+    install_ikbd();
     /* splash screen first */
-    /*if (show_splash_screen() == 1) {}*/
-        install_ikbd();
+    if (show_splash_screen() == 1) {
+        
         run_game(original_buffer);
-        restore_ikbd();
+    }
+    
+    restore_ikbd();
 
     /* restore the original buffer */
     set_video_base((UINT16 *)original_buffer);

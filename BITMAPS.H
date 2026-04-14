@@ -11,7 +11,7 @@ Declares all the bitmaps for all the objects and splash screen letters.
 #include "TYPES.H"
 
 
-
+extern const UINT16 MOUSE_CURSOR[16];
 extern const UINT16 BALL16_BITMAP[16];
 
 extern const UINT32 WB25_BITMAP[32]; /* white bumper with 25*/
