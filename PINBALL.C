@@ -2,59 +2,65 @@
 File Name: PINBALL.C
 Team Members: Abdul Mohammad, Paras Pundir, Thomas Gochnia
 
-Implements the main game module, containing the inital game state, the clock timer, and 
+Implements the main game module. Initializes the game state, handles double buffering, and 
 the main game loop.
 
 */
 
-#include <stdio.h>
-#include <osbind.h>
 #include "TYPES.H"
 #include "MODEL.H"
 #include "EVENTS.H"
 #include "RENDER.H"
 #include "raster.h"
 #include "INPUT.H"
+#include "MUSIC.H"
+#include "PSG.H"
+#include "SPLASH.H"
+#include "VBL.H"
+
+/* For make codes the MSB is 0. For break codes MSB is 1 */
+#define A_MAKE      0x1E
+#define A_BREAK     0x9E
+#define D_MAKE      0x20    
+#define D_BREAK     0xA0
+#define SPACE_MAKE  0x39 
+#define ESC_MAKE    0x01
+
+
+
 
 /* worst case: 255 byte shift is needed. Adding extra 255 byte wiggle room accounts for the shift */
 static UINT8 buffer[32255];
 
 
-void disable_cursor();
-UINT32 get_time();
 UINT32 *get_aligned_buffer(UINT8 *buffer);
 void process_keyboard_input(Model *model);
+void run_game(UINT32 *original_buffer);
 
 
 /*
 Processess all asynch keyboard inputs from the user
 */
 void process_keyboard_input(Model *model) {
-    char key;
+    UINT8 scancode;
 
-    if (has_input()) {
-        key = get_input();
+    if (!is_empty()) {
+        scancode = dequeue();
 
-        if (key == 'a' || key == 'A') {
-            request_left_paddle_up(model);
-            if (key == 'd' || key == 'D') {    /* allows both paddles to rise */
-                request_right_paddle_up(model);
-            }
-        } else if (key == 'd' || key == 'D') {
-            request_right_paddle_up(model);
-            if (key == 'a' || key == 'A') {    /* allows both paddles to rise */
-                request_left_paddle_up(model);
-            }
-        } else if (key == ' ') { /* Space bar */
+        if (scancode == ESC_MAKE) {
+            request_quit(model);
+        } else if (scancode == SPACE_MAKE) {
             request_launch_ball(model);
-        } else if (key == 27) { /* Esc key */
-            request_quit(model); /* sets the game_over to 2*/
-        } else {
+        } else if (scancode == A_MAKE) {
+            request_left_paddle_up(model);
+        } else if (scancode == A_BREAK) {
             request_left_paddle_down(model);
+        } else if (scancode == D_MAKE) {
+            request_right_paddle_up(model);
+        } else if (scancode == D_BREAK) {
             request_right_paddle_down(model);
-        }
+        } 
 
-        /*TODO: FIX THE PADDLE SLANT NOT GOING DOWN WHEN KEY RELEASED*/
     }
 
 }
@@ -78,31 +84,21 @@ UINT32 *get_aligned_buffer(UINT8 *buffer) {
     return (UINT32 *)address;
 }
 
+
 /* 
-gets the current time from the Atari's built-in 70hz clock 
+The main game loop. Handles double buffering, asynch event processing, 
+rendering, and flipping buffers
+
+Input:
+    original_buffer(UINT32*): pointer to the inital frame buffer to restore at exit.
     
-Returns: 
-    the current timer value as a UINT32
 */
-UINT32 get_time() {
-    long *timer = (long *)0x462;
-    UINT32 timeNow;
-    long old_spp;
-
-    old_spp = Super(0);  /* enter privileged mode*/
-    timeNow = (UINT32)*timer;
-    Super(old_spp);  /* exit privileged mode asap */
-
-    return timeNow;
-}
-
-int main() {
+void run_game(UINT32 *original_buffer) {
 
     /* each buffer needs its own snapshot of the model. They need what was last drawn on it */
     Model snapshot1; /* paired with front buffer */
     Model snapshot2; /* paired with the back buffer */
 
-    UINT32 *original_buffer;  /* original frame buffer that gets restored on quit */
     UINT32 *front_buffer;     /* the buffer currently being displayed */
     UINT32 *back_buffer;      /* the buffer currently being render to */
     UINT32 *swap_buffer;      /* used for swaping buffers */
@@ -112,12 +108,11 @@ int main() {
     Model *swap_buffer_snap;   /* holds one snapshot during the swap */
 
     Model model;
-    UINT32 timeThen, timeNow, timeElapsed;
     int quit;
-    
-    disable_cursor(); /* hides blinking cursor */
-    
-    original_buffer = (UINT32 *)Physbase();
+
+    /* initalize buffer */
+    front_buffer = original_buffer;
+    back_buffer = get_aligned_buffer(buffer);
 
     if (game_start()) {
 		/* initalize buffers  */
@@ -140,58 +135,55 @@ int main() {
 		render_model(back_buffer_snap, &model, back_buffer); 
 		*back_buffer_snap = model;
 
-		quit = 0; /* sets quit = false*/
+        start_music();
+        install_vbl(&model);
 
 		timeThen = get_time(); /* inital time */
 
 		/* main game loop */
 		while (!quit) {
 
-			process_keyboard_input(&model);
+            /* check if the clock ticked */
+            if (get_render_request()) {
 
-			timeNow = get_time();
-			timeElapsed = timeNow - timeThen;
+                    process_synch_events(&model);
+                    process_cond_events(&model);
 
-			/* check if the clock ticked */
-			if (timeElapsed > 0) {
+                set_video_base((UINT16 *)back_buffer);
+                clear_render_request();
 
-				process_synch_events(&model);
-				process_cond_events(&model);
+                    Setscreen(-1, back_buffer, -1);
+                    Vsync();
 
-				render_model(back_buffer_snap, &model, back_buffer);
-				*back_buffer_snap = model;
+                /* swap snapshots so they are paired with the correct buffer */
+                swap_buffer_snap = front_buffer_snap;
+                front_buffer_snap = back_buffer_snap;
+                back_buffer_snap = swap_buffer_snap;
+            }
 
-				Setscreen(-1, back_buffer, -1);
-				Vsync();
+            if (model.game_over == 1 || model.game_over == 2) {
+                quit = 1;
+            }
 
-				/* swap buffers */
-				swap_buffer = front_buffer;
-				front_buffer = back_buffer;
-				back_buffer = swap_buffer;
-
-				/* swap snapshots so they are paired with the correct buffer */
-				swap_buffer_snap = front_buffer_snap;
-				front_buffer_snap = back_buffer_snap;
-				back_buffer_snap = swap_buffer_snap;
-
-				timeThen = timeNow;
-			}
-
-			if (model.game_over == 1 || model.game_over == 2) {
-				quit = 1;
-			}
-		}
-	}
-	
-    /* restore the original buffer */
-    Setscreen(-1, original_buffer, -1);
-	clear_screen(original_buffer);
-    return 0;
+        }
+        restore_vbl();
+    }
 }
 
+int main() {
+    UINT32 *original_buffer;  /* original frame buffer that gets restored on quit */
+   
+    original_buffer = (UINT32 *)get_video_base();
+    
+    /* splash screen first */
+    /*if (show_splash_screen() == 1) {}*/
+        install_ikbd();
+        run_game(original_buffer);
+        restore_ikbd();
 
-void disable_cursor()
-{
-    printf("\033f");
-    fflush(stdout);
+    /* restore the original buffer */
+    set_video_base((UINT16 *)original_buffer);
+    clear_screen(original_buffer);
+    stop_sound();
+    return 0;
 }

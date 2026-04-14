@@ -1,6 +1,6 @@
 # Main Game
-pinball: pinball.o model.o asynch.o synch.o cond.o score.o ball.o paddle.o bumper.o render.o raster.o bitmaps.o font.o input.o splash.o
-	cc68x -g pinball.o model.o asynch.o synch.o cond.o score.o ball.o paddle.o bumper.o render.o raster.o bitmaps.o font.o input.o splash.o -o pinball.tos
+pinball: pinball.o model.o asynch.o synch.o cond.o score.o ball.o paddle.o bumper.o render.o raster.o bitmaps.o font.o input.o music.o psg.o splash.o effects.o ikbd.o setvid.o vbl.o vblasm.o
+	cc68x -g pinball.o model.o asynch.o synch.o cond.o score.o ball.o paddle.o bumper.o render.o raster.o bitmaps.o font.o input.o music.o psg.o splash.o effects.o ikbd.o setvid.o vbl.o vblasm.o -o pinball.tos
 
 # Model Test Driver
 t_model: t_model.o model.o asynch.o synch.o cond.o score.o ball.o paddle.o bumper.o
@@ -22,8 +22,32 @@ t_input: t_input.o input.o
 t_psg: t_psg.o psg.o
 	cc68x -g t_psg.o psg.o -o t_psg.tos
 
+# Music Test Driver
+t_music: t_music.o music.o psg.o
+	cc68x -g t_music.o music.o psg.o -o t_music.tos
+
+# Effects Test Driver
+t_fx: t_fx.o effects.o psg.o
+	cc68x -g t_fx.o effects.o psg.o -o t_fx.tos
+
+# IKBD Test Driver
+t_ikbd: t_ikbd.o input.o ikbd.o
+	cc68x -g t_ikbd.o input.o ikbd.o -o t_ikbd.tos
+
+t_ikbd.o: t_ikbd.c input.h
+	cc68x -g -c t_ikbd.c
+
+t_fx.o: t_fx.c effects.h psg.h
+	cc68x -g -c t_fx.c
+
+t_music.o: t_music.c music.h psg.h 
+	cc68x -g -c t_music.c
+
 t_psg.o: t_psg.c psg.h
 	cc68x -g -c t_psg.c
+
+effects.o: effects.c effects.h psg.h notes.h types.h
+	cc68x -g -c effects.c
 
 psg.o: psg.c psg.h types.h
 	cc68x -g -c psg.c
@@ -34,7 +58,7 @@ t_input.o: t_input.c input.h
 input.o: input.c input.h
 	cc68x -g -c input.c
 
-pinball.o: pinball.c model.h events.h render.h raster.h types.h input.h
+pinball.o: pinball.c model.h events.h render.h raster.h types.h input.h music.h psg.h splash.h
 	cc68x -g -c pinball.c
 
 t_model.o: t_model.c events.h model.h
@@ -82,8 +106,24 @@ bitmaps.o: bitmaps.c bitmaps.h
 font.o: font.c font.h types.h
 	cc68x -g -c font.c
 
-splash.o: SPLASH.c SPLASH.h
-	cc68x -g -c SPLASH.c
+music.o: music.c music.h psg.h types.h
+	cc68x -g -c music.c
+
+splash.o: splash.c splash.h bitmaps.h raster.h input.h
+	cc68x -g -c splash.c
+
+vbl.o: vbl.c vbl.h model.h events.h music.h psg.h
+	cc68x -g -c vbl.c
+
+ikbd.o: ikbd.s input.h
+	gen -L2 -D ikbd.s
+
+setvid.o: setvid.s raster.h
+	gen -L2 -D setvid.s
+
+vblasm.o: vblasm.s vbl.h
+	gen -L2 -D vblasm.s
+
 
 # Clean up
 clean:

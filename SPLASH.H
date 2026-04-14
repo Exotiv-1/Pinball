@@ -1,17 +1,37 @@
+/*
+File Name: SPLASH.H
+Team Members: Abdul Mohammad, Paras Pundir, Thomas Gochnia
+
+Declares the functions for displaying and interacting with the splash screen
+
+*/
 #ifndef SPLASH_H
 #define SPLASH_H
-/* * Purpose: Displays the splash screen and handles menu input.
- * Returns: 1 for 1-Player, 2 for 2-Player, 0 for Quit.
- */
-int show_splash_screen();                           
+/*
+Purpose: 
+    Displays the splash screen and handles menu input.
 
-/* Purpose: Draws the rectangular menu buttons on the screen */
-void draw_menu_options();                           
-void disable_cursor();
-void draw_title();
-void draw_menu_options();
+Returns: 
+    1 if the user chooses to play, 0 for Quit.
+
+Assumptions/Limitations: Assuming 1-Player is the default selected option
+
+ */
+int show_splash_screen();    
+
+/* draws the 1 Player and QUIT menu options */
+void draw_menu_options();  
+
+/* draws the PINBALL title on the screen using 32-bit bitmaps*/
+void draw_title();  
+
+/* Draws a hollow rectangle around 1 Player option to indicate it is selected */
 void select_menu_option_player();
+
+/* Draws a hollow rectangle around QUIT option to indicate it is selected */
 void select_menu_option_quit();
+
+/* reads keyboard input to navigate the menu or make a selection */
 void menu_loop(int *menuOpt, int *enter);
-int game_start();
+
 #endif

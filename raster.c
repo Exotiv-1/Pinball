@@ -1,7 +1,14 @@
 #include "raster.h"
 #include "font.h"
+#include <osbind.h>
 #define SCREEN_WIDTH 640
 #define SCREEN_HEIGHT 400
+#define VIDEO_BASE_HIGH    ((volatile UINT8 *) 0xFFFF8201)
+#define VIDEO_BASE_MID     ((volatile UINT8 *) 0xFFFF8203)
+
+void set_video_base_asm(); /* assembly function declaration*/
+
+
 
 /*----- Function: clear_screen -----
  PURPOSE: Clears the entire screen.
@@ -48,11 +55,11 @@ void clear_region(UINT32 *base, int row, int col, UINT16 length, UINT16 width)
     int bits_to_clear;
     int bits = width;
     
-    int NUM_OF_COL;
+
     int BITS_PER_COL;
     UINT32 LONG_ONE = 1; 
     
-    NUM_OF_COL = 20;
+
     BITS_PER_COL = 32;
     
     if (row >= SCREEN_HEIGHT || col >= SCREEN_WIDTH || row < 0 || col < 0) { /* Reject if starting point is outside screen */
@@ -67,12 +74,12 @@ void clear_region(UINT32 *base, int row, int col, UINT16 length, UINT16 width)
         length = SCREEN_HEIGHT - row; 
     }
     /* Calculate starting address */
-    start = base + (row * NUM_OF_COL) + (col >> 5);/*(col>>5) = col/32*/
+    start = base + ((row << 4) + (row << 2)) + (col >> 5);/*(col>>5) = col/32*/
 
 
     for(i = 0; i < length; i++) {
         starting_bit = (col & 31);/*col&31 = col%32*/
-        curr = start + (i * NUM_OF_COL);
+        curr = start + ((i << 4) + (i << 2));
         remaining_width = width;
         
         while(remaining_width > 0) {
@@ -88,7 +95,7 @@ void clear_region(UINT32 *base, int row, int col, UINT16 length, UINT16 width)
 
             shift_position = (BITS_PER_COL - bits_to_clear) - starting_bit;
             
-            if (bits_to_clear == 32) {/*added due to bug in c*/
+            if (bits_to_clear == BITS_PER_COL) {/*added due to bug in c*/
                 mask = 0xFFFFFFFFUL;
             } else {
                 /* 1UL ensures the shift happens in a 32-bit register */
@@ -496,10 +503,10 @@ void plot_rectangle(UINT32 *base, int row, int col, UINT16 length, UINT16 width)
     int starting_bit;
     int bits_to_clear;
     
-    int NUM_OF_COL;
+
     int BITS_PER_COL;
     
-    NUM_OF_COL = 20;
+
     BITS_PER_COL = 32;
 
             
@@ -514,12 +521,12 @@ void plot_rectangle(UINT32 *base, int row, int col, UINT16 length, UINT16 width)
         length = SCREEN_HEIGHT - row; 
     }
     /* Calculate starting address */
-    start = base + (row * NUM_OF_COL) + (col >> 5);/*(col>>5) = col/32*/
+    start = base + ((row << 4) + (row << 2)) + (col >> 5);/*(col>>5) = col/32*/
 
 
     for(i = 0; i < length; i++) {
         starting_bit = (col & 31);/*col&31 = col%32*/
-        curr = start + (i * NUM_OF_COL);
+        curr = start + ((i << 4) + (i << 2));
         remaining_width = width;
         
         while(remaining_width > 0) {
@@ -535,7 +542,7 @@ void plot_rectangle(UINT32 *base, int row, int col, UINT16 length, UINT16 width)
 
             shift_position = (BITS_PER_COL - bits_to_clear) - starting_bit;
             
-            if (bits_to_clear == 32) {/*added due to bug in c*/
+            if (bits_to_clear == BITS_PER_COL) {/*added due to bug in c*/
                 mask = 0xFFFFFFFFUL;
             } else {
              mask = ((LONG_ONE << bits_to_clear) - 1) << shift_position; /*solution for bitmasks from this link https://tinyurl.com/5be5b63z */
@@ -596,12 +603,11 @@ void plot_triangle(UINT32 *base, int row, int col, UINT16 triangle_base, UINT16 
     int bits_to_set;
     int current_width;      
     int current_col;        
-    int NUM_OF_COL;
     int BITS_PER_COL;
     int bits_to_clear;
     UINT32 LONG_ONE = 1; 
     
-    NUM_OF_COL = 20;
+
     BITS_PER_COL = 32;
         
     if (row >= SCREEN_HEIGHT || col >= SCREEN_WIDTH || row < 0 || col < 0) { /* Reject if starting point is outside screen */
@@ -649,9 +655,9 @@ void plot_triangle(UINT32 *base, int row, int col, UINT16 triangle_base, UINT16 
         
         /* Draw this row only if on screen */
         if (current_col < SCREEN_WIDTH && current_width > 0) {
-            start = base + (row * NUM_OF_COL) + (current_col >> 5);/*(col>>5) = col/32*/
+            start = base + ((row << 4) + (row << 2)) + (current_col >> 5);/*(col>>5) = col/32*/
             starting_bit = (current_col & 31);/*col&31 = col%32*/
-            curr = start + (i * NUM_OF_COL);
+            curr = start + ((i << 4) + (i << 2));
             remaining_width = current_width;
             
             while(remaining_width > 0) {
@@ -668,7 +674,7 @@ void plot_triangle(UINT32 *base, int row, int col, UINT16 triangle_base, UINT16 
             shift_position = (BITS_PER_COL - bits_to_clear) - starting_bit;
             
 
-            if (bits_to_clear == 32) {
+            if (bits_to_clear == BITS_PER_COL) {
                 mask = 0xFFFFFFFFUL;
             } else {
                
@@ -689,4 +695,36 @@ void plot_triangle(UINT32 *base, int row, int col, UINT16 triangle_base, UINT16 
 
 }
 
+
+/*----- Function: get_video_base -----
+
+ PURPOSE: Returns the current frame buffer start address.
+
+ INPUT: None
+
+ OUTPUT: Address(UINT16*): pointer to the current frame buffer start address
+       
+*/
+UINT16 *get_video_base() {
+    UINT32 address;
+    long old_ssp = Super(0);
+    address = ((UINT32)(*VIDEO_BASE_HIGH) << 16 | (UINT32)(*VIDEO_BASE_MID) << 8);
+    Super(old_ssp);
+    return (UINT16 *)address;
+}
+
+/*----- Function: set_video_base -----
+
+ PURPOSE: Changes the frame buffer start address used by the video hardware.
+
+ INPUT: Address(UINT16*): pointer to the new frame buffer start address
+
+ OUTPUT: None
+
+*/
+void set_video_base(UINT16 *base) {
+    long old_ssp = Super(0);
+    set_video_base_asm(base);
+    Super(old_ssp);
+}
 
