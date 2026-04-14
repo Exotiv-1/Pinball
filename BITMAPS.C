@@ -7,6 +7,24 @@ Implements all the bitmaps for all the objects and splash screen letters.
 
 #include "BITMAPS.H"
 
+const UINT16 MOUSE_CURSOR[16] = {
+    0x8000,
+    0xC000,
+    0xE000,
+    0xF000,
+    0xF800,
+    0xFC00,
+    0xFE00,
+    0xFF00,
+    0xFE00,
+    0xCC00,
+    0x8C00,
+    0x0600,
+    0x0600,
+    0x0300,
+    0x0300,
+    0x0000
+};
 
 const UINT16 BALL16_BITMAP[16] = {
     0x0000,
