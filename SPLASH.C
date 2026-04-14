@@ -117,8 +117,7 @@ int show_splash_screen() {
 	int test;
 	int game;
 	UINT32 *base = (UINT32 *)get_video_base();
-	
-	disable_cursor();
+
 	clear_screen(base);
 	draw_title();
 	draw_menu_options();

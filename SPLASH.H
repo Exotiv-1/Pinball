@@ -34,7 +34,5 @@ void select_menu_option_quit();
 /* reads keyboard input to navigate the menu or make a selection */
 void menu_loop(int *menuOpt, int *enter);
 
-/* implemented in PINBALL.C */
-void disable_cursor();
 
 #endif
