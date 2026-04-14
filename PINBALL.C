@@ -35,7 +35,6 @@ the main game loop.
 static UINT8 buffer[32255];
 
 
-UINT32 get_time();
 UINT32 *get_aligned_buffer(UINT8 *buffer);
 void process_keyboard_input(Model *model);
 void run_game(UINT32 *original_buffer);
@@ -86,27 +85,6 @@ UINT32 *get_aligned_buffer(UINT8 *buffer) {
 
     return (UINT32 *)address;
 }
-
-/* 
-gets the current time from the Atari's built-in 70hz clock 
-    
-Returns: 
-    the current timer value as a UINT32
-
-
-    UINT32 get_time() {
-    long *timer = (long *)0x462;
-    UINT32 timeNow;
-    long old_spp;
-
-    old_spp = Super(0);  /* enter privileged mode */
-    /*timeNow = (UINT32)*timer; */
-    /*Super(old_spp);  /* exit privileged mode asap */
-
-    /*return timeNow; 
-}*/
-
-
 
 
 /* 
