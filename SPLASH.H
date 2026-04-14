@@ -19,6 +19,14 @@ Assumptions/Limitations: Assuming 1-Player is the default selected option
  */
 int show_splash_screen();    
 
+int left_click_pressed(void);
+
+int point_in_rect(int px, int py, int rx, int ry, int rw, int rh);
+
+void xor_pixel(UINT32 *base, int row, int col);
+
+void xor_mouse_cursor(UINT32 *base, int x, int y);
+
 /* draws the 1 Player and QUIT menu options */
 void draw_menu_options();  
 
@@ -31,7 +39,10 @@ void select_menu_option_player();
 /* Draws a hollow rectangle around QUIT option to indicate it is selected */
 void select_menu_option_quit();
 
-/* reads keyboard input to navigate the menu or make a selection */
-void menu_loop(int *menuOpt, int *enter);
+/* reads mouse position and input to navigate the menu or make a selection */
+void menu_loop_mouse(int *menuOpt, int *enter);
+
+/* implemented in PINBALL.C */
+void disable_cursor();
 
 #endif

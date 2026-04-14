@@ -2,11 +2,13 @@
 File Name: PINBALL.C
 Team Members: Abdul Mohammad, Paras Pundir, Thomas Gochnia
 
-Implements the main game module. Initializes the game state, handles double buffering, and 
+Implements the main game module, containing the inital game state, the clock timer, and 
 the main game loop.
 
 */
 
+#include <stdio.h>
+#include <osbind.h>
 #include "TYPES.H"
 #include "MODEL.H"
 #include "EVENTS.H"
@@ -16,7 +18,6 @@ the main game loop.
 #include "MUSIC.H"
 #include "PSG.H"
 #include "SPLASH.H"
-#include "VBL.H"
 
 /* For make codes the MSB is 0. For break codes MSB is 1 */
 #define A_MAKE      0x1E
@@ -33,6 +34,7 @@ the main game loop.
 static UINT8 buffer[32255];
 
 
+UINT32 get_time();
 UINT32 *get_aligned_buffer(UINT8 *buffer);
 void process_keyboard_input(Model *model);
 void run_game(UINT32 *original_buffer);
@@ -84,10 +86,28 @@ UINT32 *get_aligned_buffer(UINT8 *buffer) {
     return (UINT32 *)address;
 }
 
+/* 
+gets the current time from the Atari's built-in 70hz clock 
+    
+Returns: 
+    the current timer value as a UINT32
+*/
+UINT32 get_time() {
+    long *timer = (long *)0x462;
+    UINT32 timeNow;
+    long old_spp;
+
+    old_spp = Super(0);  /* enter privileged mode*/
+    timeNow = (UINT32)*timer;
+    Super(old_spp);  /* exit privileged mode asap */
+
+    return timeNow;
+}
+
 
 /* 
-The main game loop. Handles double buffering, asynch event processing, 
-rendering, and flipping buffers
+The main game loop. Handles double buffering, event processing, 
+rendering, and music
 
 Input:
     original_buffer(UINT32*): pointer to the inital frame buffer to restore at exit.
@@ -108,82 +128,97 @@ void run_game(UINT32 *original_buffer) {
     Model *swap_buffer_snap;   /* holds one snapshot during the swap */
 
     Model model;
+    UINT32 timeThen, timeNow, timeElapsed;
     int quit;
 
     /* initalize buffer */
     front_buffer = original_buffer;
     back_buffer = get_aligned_buffer(buffer);
 
-    if (game_start()) {
-		/* initalize buffers  */
-		front_buffer = original_buffer;
-		back_buffer = get_aligned_buffer(buffer);
+    /* initalize the model and snapshots */
+    init_model(&model);
+    snapshot1 = model;
+    snapshot2 = model;
+    front_buffer_snap = &snapshot1;
+    back_buffer_snap = &snapshot2;
 
-		/* initalize the model and snapshots */
-		init_model(&model);
-		snapshot1 = model;
-		snapshot2 = model;
-		front_buffer_snap = &snapshot1;
-		back_buffer_snap = &snapshot2;
+    /* both buffers need the background drawn before flipping */
+    render_background(&model, front_buffer); /* renders the walls are score text */
+    render_model(front_buffer_snap, &model, front_buffer); /* renders the inital positions*/
+    *front_buffer_snap = model;
 
-		/* both buffers need the background drawn before flipping */
-		render_background(&model, front_buffer); /* renders the walls are score text */
-		render_model(front_buffer_snap, &model, front_buffer); /* renders the inital positions*/
-		*front_buffer_snap = model;
+    render_background(&model, back_buffer); 
+    render_model(back_buffer_snap, &model, back_buffer); 
+    *back_buffer_snap = model;
 
-		render_background(&model, back_buffer); 
-		render_model(back_buffer_snap, &model, back_buffer); 
-		*back_buffer_snap = model;
+    quit = 0; /* sets quit = false*/
 
-        start_music();
-        install_vbl(&model);
+    start_music();
+    timeThen = get_time(); /* inital time */
 
-		timeThen = get_time(); /* inital time */
+    /* main game loop */
+    while (!quit) {
 
-		/* main game loop */
-		while (!quit) {
+        process_keyboard_input(&model);
 
-            /* check if the clock ticked */
-            if (get_render_request()) {
+        timeNow = get_time();
+        timeElapsed = timeNow - timeThen;
 
-                    process_synch_events(&model);
-                    process_cond_events(&model);
+        /* check if the clock ticked */
+        if (timeElapsed > 0) {
 
-                set_video_base((UINT16 *)back_buffer);
-                clear_render_request();
+            process_synch_events(&model);
+            process_cond_events(&model);
 
-                    Setscreen(-1, back_buffer, -1);
-                    Vsync();
+            render_model(back_buffer_snap, &model, back_buffer);
+            *back_buffer_snap = model;
 
-                /* swap snapshots so they are paired with the correct buffer */
-                swap_buffer_snap = front_buffer_snap;
-                front_buffer_snap = back_buffer_snap;
-                back_buffer_snap = swap_buffer_snap;
-            }
+            Setscreen(-1, back_buffer, -1);
+            Vsync();
 
-            if (model.game_over == 1 || model.game_over == 2) {
-                quit = 1;
-            }
+            /* swap buffers */
+            swap_buffer = front_buffer;
+            front_buffer = back_buffer;
+            back_buffer = swap_buffer;
 
+            /* swap snapshots so they are paired with the correct buffer */
+            swap_buffer_snap = front_buffer_snap;
+            front_buffer_snap = back_buffer_snap;
+            back_buffer_snap = swap_buffer_snap;
+
+            update_music(timeElapsed);
+            timeThen = timeNow;
         }
-        restore_vbl();
+
+        if (model.game_over == 1 || model.game_over == 2) {
+            quit = 1;
+        }
     }
 }
+
 
 int main() {
     UINT32 *original_buffer;  /* original frame buffer that gets restored on quit */
    
-    original_buffer = (UINT32 *)get_video_base();
-    
-    /* splash screen first */
-    /*if (show_splash_screen() == 1) {}*/
-        install_ikbd();
-        run_game(original_buffer);
-        restore_ikbd();
 
+    disable_cursor(); /* hides blinking cursor */
+    original_buffer = (UINT32 *)Physbase();
+    
+	install_ikbd();
+    if (show_splash_screen()) {
+        run_game(original_buffer);
+	}
+	restore_ikbd();
     /* restore the original buffer */
-    set_video_base((UINT16 *)original_buffer);
+    Setscreen(-1, original_buffer, -1);
     clear_screen(original_buffer);
     stop_sound();
     return 0;
+}
+
+
+void disable_cursor()
+{
+    printf("\033f");
+    fflush(stdout);
 }
