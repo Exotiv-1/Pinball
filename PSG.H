@@ -133,4 +133,11 @@ Assumptions/Limitations:
  */
 void set_envelope(int shape, UINT16 sustain);
 
+/* used for toggling if psg will work with VBL ISR */
+void psg_enter_isr_mode();
+void psg_exit_isr_mode();
+
+
+
+
 #endif 

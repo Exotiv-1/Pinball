@@ -15,6 +15,16 @@ with Atari ST's PSG.
 #define PSG_REG_READ  ((volatile UINT8 *) 0xFF8800)
 #define PSG_REG_WRITE  ((volatile UINT8 *) 0xFF8802)
 
+static int psg_isr_mode = 0; /* flag for VBL ISR */
+
+void psg_enter_isr_mode() {
+    psg_isr_mode = 1;
+}
+void psg_exit_isr_mode() {
+    psg_isr_mode = 0;
+}
+
+
 
 /*
 Purpose: 
@@ -36,12 +46,18 @@ void write_psg(int reg, UINT8 val) {
 
     if ((reg >= 0 && reg <= 15) && (val >= 0 && val <= 255)) {
         
-        old_ssp = Super(0);
+        if (psg_isr_mode) {
+            *PSG_REG_SELECT = reg;
+            *PSG_REG_WRITE = val;
+        } else {
+            old_ssp = Super(0);
 
-        *PSG_REG_SELECT = reg;
-        *PSG_REG_WRITE = val;
+            *PSG_REG_SELECT = reg;
+            *PSG_REG_WRITE = val;
 
-        Super(old_ssp);
+            Super(old_ssp);
+        }
+
     }
 
 }
@@ -65,12 +81,18 @@ UINT8 read_psg(int reg) {
     long old_ssp;
 
     if (reg >= 0 && reg <= 15) {
-        old_ssp = Super(0);
+        
+        if (psg_isr_mode) {
+             *PSG_REG_SELECT = reg;
+            val = *PSG_REG_READ;
+        } else {
+            old_ssp = Super(0);
 
-        *PSG_REG_SELECT = reg;
-        val = *PSG_REG_READ;
+            *PSG_REG_SELECT = reg;
+            val = *PSG_REG_READ;
 
-        Super(old_ssp);
+            Super(old_ssp);      
+        }
     }
 
     return val;
